@@ -11,7 +11,8 @@
     "deploy": "./scripts/pack-skills.sh && astro build && wrangler deploy",
     "deploy:pages-preview": "./scripts/pack-skills.sh && astro build && wrangler pages deploy dist --branch=staging",
     "kabar:tarik": "bun run scripts/tarik-kabar.mjs",
-    "kabar:periksa": "bun run scripts/periksa-slop.mjs"
+    "kabar:periksa": "bun run scripts/periksa-slop.mjs",
+    "kabar:terjemah": "bun run scripts/terjemah-kabar.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.12",

@@ -79,7 +79,7 @@ const jumlahKata = (s) => s.split(/\s+/).filter(Boolean).length;
 
 // ─── Pemeriksaan ─────────────────────────────────────────────────────────────
 
-function periksa(nama, mentah) {
+export function periksa(nama, mentah) {
   const md = buangFrontmatter(mentah);
   const prosa = keProsa(md);
   const { paragraf } = pisahDaftar(prosa);
@@ -139,6 +139,10 @@ function periksa(nama, mentah) {
 
 // ─── Jalan ───────────────────────────────────────────────────────────────────
 
+// Bagian di bawah ini CLI-nya. Dibungkus supaya `periksa()` bisa diimpor
+// skrip lain (terjemah-kabar.mjs memakainya buat memeriksa hasil sendiri)
+// tanpa ikut menjalankan pemindaian folder dan process.exit.
+if (import.meta.main) {
 const argBerkas = process.argv[2];
 const berkas = argBerkas
   ? [argBerkas]
@@ -167,3 +171,4 @@ for (const b of berkas) {
 
 console.log(adaBerat ? '\nAda temuan berat. Perbaiki dulu.' : '\nTidak ada temuan berat.');
 process.exit(adaBerat ? 1 : 0);
+}

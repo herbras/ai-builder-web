@@ -86,6 +86,11 @@ const kenalanSkills = defineCollection({
 const kabar = defineCollection({
   loader: glob({ pattern: ['*.md', '!README.md'], base: './kabar-ai' }),
   schema: z.object({
+    // Nama berkas mentah asalnya. Ini kunci dedup: nama berkas keluaran
+    // diturunkan dari judul terjemahan, dan judul bisa beda tiap kali, jadi
+    // tidak bisa dipakai memastikan satu edisi cuma diterjemahkan sekali.
+    // Opsional karena dua terjemahan pertama ditulis tangan sebelum ada ini.
+    sumber_berkas: z.string().optional(),
     judul: z.string(),
     judul_asli: z.string(),
     sumber: z.string(),

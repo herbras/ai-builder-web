@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/ive-got-an-inkling"
 terbit: 2026-07-16
 jumlah_kata: 734
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 
