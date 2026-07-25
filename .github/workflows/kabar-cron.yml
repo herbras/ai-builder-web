@@ -1,0 +1,140 @@
+name: Kabar AI
+
+on:
+  schedule:
+    # 01:00 UTC = 08:00 WIB. Ben's Bites terbit siang waktu Inggris, jadi
+    # edisi kemarin sudah pasti ada waktu cron ini jalan.
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      terjemahkan:
+        description: 'Ikut terjemahkan edisi baru (butuh ANTHROPIC_API_KEY)'
+        type: boolean
+        default: true
+
+# contents: write buat push branch, pull-requests: write buat buka PR.
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: kabar-ai
+  cancel-in-progress: false
+
+jobs:
+  kabar:
+    name: Tarik dan terjemahkan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bash .github/install.sh
+
+      - name: Tarik feed
+        run: bun run kabar:tarik
+
+      # Cron jalan tiap hari, tapi Ben's Bites cuma terbit beberapa kali
+      # seminggu. Kalau tidak ada yang baru, semua langkah berikutnya dilewati
+      # supaya tidak ada PR kosong dan tidak ada token yang kebakar percuma.
+      - name: Cek ada edisi baru
+        id: cek
+        run: |
+          BARU=$(git status --porcelain kabar-ai/_mentah | grep -c '^??' || true)
+          echo "jumlah=$BARU" >> "$GITHUB_OUTPUT"
+          if [ "$BARU" -gt 0 ]; then
+            echo "ada=true" >> "$GITHUB_OUTPUT"
+            echo "$BARU edisi baru:"
+            git status --porcelain kabar-ai/_mentah | sed 's/^?? /  /'
+          else
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+            echo "Tidak ada edisi baru. Selesai."
+          fi
+
+      # Kunci API disimpan sebagai secret. Langkah terjemahan dilewati kalau
+      # belum dipasang, JADI cron tetap berguna (tetap menarik dan mem-PR
+      # bahan mentahnya) alih-alih gagal merah tiap hari sampai key-nya ada.
+      - name: Cek kunci API
+        id: kunci
+        run: |
+          if [ -n "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
+            echo "ada=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ANTHROPIC_API_KEY belum dipasang. Bahan mentah tetap di-PR, terjemahannya dikerjakan manual lewat /kabar-terjemah."
+          fi
+
+      # Kondisi terakhir sengaja ditulis lewat github.event_name, BUKAN
+      # `inputs.terjemahkan != false`. Waktu cron yang jalan, `inputs` itu null,
+      # dan GitHub menyamakan null dengan false, jadi bentuk pendeknya justru
+      # melewati langkah ini persis di jalur yang paling penting.
+      - name: Terjemahkan
+        if: >
+          steps.cek.outputs.ada == 'true' &&
+          steps.kunci.outputs.ada == 'true' &&
+          (github.event_name != 'workflow_dispatch' || inputs.terjemahkan)
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Skill anti-slop-writing-id di-vendor ke .claude/skills/ repo ini
+          # (MIT), karena runner tidak punya ~/.claude/ milik laptop.
+          claude_args: '--allowedTools Read,Write,Edit,Glob,Grep,Bash'
+          prompt: |
+            Ada ${{ steps.cek.outputs.jumlah }} edisi Ben's Bites baru di
+            kabar-ai/_mentah/ yang statusnya `belum-diterjemahkan`.
+
+            Terjemahkan SEMUA yang belum diterjemahkan ke Bahasa Indonesia,
+            ikuti .claude/commands/kabar-terjemah.md persis. Muat skill
+            anti-slop-writing-id di .claude/skills/ sebelum mulai menulis;
+            aturan tulisnya ada di situ, jangan dikira-kira.
+
+            Yang paling gampang meleset dan harus kamu jaga:
+            - Nol em dash dan en dash.
+            - Semua tautan, angka, harga, nama model, dan tanggal wajib utuh.
+              Ini kabar teknologi, satu angka meleset bikin arsipnya tidak
+              bisa dipercaya.
+            - Blok sponsor, ajakan berlangganan, dan bagian penutup tidak
+              diterjemahkan.
+
+            Setelah selesai, jalankan `bun run kabar:periksa`. Kalau ada
+            temuan berat, perbaiki dulu sampai bersih. Jangan commit apa pun,
+            cukup tulis berkasnya.
+
+      - name: Periksa hasil
+        if: steps.cek.outputs.ada == 'true'
+        run: bun run kabar:periksa
+
+      - name: Buka PR
+        if: steps.cek.outputs.ada == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JUMLAH: ${{ steps.cek.outputs.jumlah }}
+          DITERJEMAHKAN: ${{ steps.kunci.outputs.ada }}
+        run: |
+          set -e
+          BRANCH="kabar/$(date -u +%Y-%m-%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add kabar-ai
+          git commit -m "kabar: $JUMLAH edisi baru dari Ben's Bites"
+          git push -u origin "$BRANCH"
+
+          if [ "$DITERJEMAHKAN" = "true" ]; then
+            CATATAN="Terjemahan sudah dibuat otomatis dan lolos \`kabar:periksa\`. **Tetap baca sendiri sebelum merge** — alat itu cuma menangkap dash, kosakata terlarang, dan irama kalimat. Akurasi terjemahan dan enak-tidaknya dibaca tidak bisa diukur mesin."
+          else
+            CATATAN="\`ANTHROPIC_API_KEY\` belum dipasang, jadi ini baru bahan mentahnya. Terjemahkan lewat \`/kabar-terjemah\` di Claude Code."
+          fi
+
+          gh pr create \
+            --title "Kabar AI: $JUMLAH edisi baru" \
+            --body "$(printf '%s\n\n%s\n\n%s\n' \
+              "Ditarik otomatis dari feed Ben's Bites." \
+              "$CATATAN" \
+              "PR ini sengaja tidak auto-merge. Arsipnya terjemahan karya berhak cipta, jadi harus ada orang yang melihat sebelum masuk.")" \
+            --base main \
+            --head "$BRANCH"
