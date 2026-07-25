@@ -85,7 +85,12 @@ jobs:
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           KABAR_MODEL: ${{ vars.KABAR_MODEL || 'deepseek-v4-pro' }}
-        run: bun run kabar:terjemah
+        # --batas dibatasi ke jumlah yang BARU ditarik. Tanpa ini skripnya
+        # lanjut menggarap seluruh tunggakan yang belum diterjemahkan, dan
+        # cron harian berubah jadi borongan tujuh belas edisi sekali jalan:
+        # lama, mahal, dan PR-nya kelewat besar buat dibaca orang.
+        # Tunggakan dibereskan terpisah lewat `--batas` di laptop.
+        run: bun run kabar:terjemah -- --batas "${{ steps.cek.outputs.jumlah }}"
 
       - name: Periksa hasil
         if: steps.cek.outputs.ada == 'true'
