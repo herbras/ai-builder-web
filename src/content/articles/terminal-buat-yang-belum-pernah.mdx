@@ -1,0 +1,208 @@
+---
+title: "Terminal buat Kamu yang Belum Pernah Buka Sama Sekali"
+description: "Layar hitam penuh tulisan itu bukan buat hacker. Enam perintah, dan kamu udah bisa jalan. Ini pintu masuk ke semua tool AI yang bakal kamu pakai."
+week: "W1"
+category: "tools"
+readingTime: "7 menit"
+order: 3
+---
+
+Semua tool AI yang bakal kamu pakai di sini, OpenCode, Claude Code, semuanya minta hal yang sama di langkah pertama: buka terminal.
+
+Dan di situ banyak orang berhenti.
+
+Bukan karena susah. Karena layar hitam penuh tulisan itu kelihatan kayak tempat orang lain, bukan tempat kamu. Tulisan ini buat mindahin perasaan itu.
+
+---
+
+## Terminal Itu Apa Sih
+
+Kamu udah biasa nyuruh komputer pakai tangan. Klik folder, dobel klik file, drag ke tempat lain.
+
+Terminal itu cara nyuruh yang sama, tapi diketik.
+
+Itu aja. Beneran. "Buka folder Documents" yang biasanya kamu klik, di terminal jadi `cd Documents`. Hasilnya sama persis.
+
+<Callout variant="info" title="Kenapa masih ada kalau sudah ada klik-klik?">
+Karena mengetik bisa dititipkan. Kamu nggak bisa nulis catatan berisi "klik
+sini, terus dobel klik sana" lalu dikasih ke komputer. Tapi kamu bisa nulis
+deretan perintah, dan komputer jalanin semua. Semua tool AI dibangun di atas
+kemampuan itu.
+</Callout>
+
+---
+
+## Buka Dulu
+
+**Kalau kamu pakai Mac.** Tekan `Cmd + Space`, ketik "Terminal", Enter.
+
+**Kalau kamu pakai Windows.** Tekan tombol Windows, ketik "PowerShell", Enter.
+
+Yang muncul kira-kira begini:
+
+```
+ibrahim@MacBook-Pro ~ %
+```
+
+Itu namanya prompt. Artinya komputer lagi nunggu kamu ngetik. Tanda `%` (atau `$`, atau `>`, tergantung sistem) itu batasnya. Kamu ngetik setelah tanda itu.
+
+Sekarang ketik ini, terus Enter:
+
+```bash
+pwd
+```
+
+Keluar sesuatu kayak `/Users/namamu`. Itu jawaban dari pertanyaan "aku lagi ada di folder mana?"
+
+Selamat, kamu barusan ngasih perintah pertama ke komputermu lewat tulisan.
+
+---
+
+## Enam Perintah, Itu Aja
+
+Nggak usah hafalin daftar panjang. Enam ini nutupin hampir semua kebutuhanmu di awal.
+
+### `pwd` — aku di mana?
+
+```bash
+pwd
+```
+
+Terminal selalu "berdiri" di satu folder. `pwd` ngasih tahu folder yang mana. Kalau kamu bingung, ini perintah pertama yang harus kamu ketik.
+
+### `ls` — ada apa aja di sini?
+
+```bash
+ls
+```
+
+Nampilin isi folder tempat kamu berdiri. Sama kayak buka Finder atau File Explorer, cuma versi teks.
+
+### `cd` — pindah folder
+
+```bash
+cd Documents
+```
+
+Masuk ke folder Documents. Mau balik ke atas satu tingkat?
+
+```bash
+cd ..
+```
+
+Dua titik itu artinya "folder di atasnya". Mau langsung pulang ke folder utamamu?
+
+```bash
+cd ~
+```
+
+Tanda `~` itu singkatan folder rumahmu.
+
+### `mkdir` — bikin folder baru
+
+```bash
+mkdir project-pertama
+```
+
+Folder baru jadi. Mau langsung masuk?
+
+```bash
+cd project-pertama
+```
+
+### `cat` — lihat isi file
+
+```bash
+cat catatan.txt
+```
+
+Nampilin isi file di layar. Berguna buat ngintip cepat tanpa buka editor.
+
+### `open .` — buka folder ini di tampilan biasa
+
+```bash
+open .
+```
+
+Di Mac, ini buka folder tempat kamu berdiri di Finder. Titiknya berarti "folder ini". Di Windows, perintahnya `explorer .`
+
+<Callout variant="tip" title="Ini jembatan yang bikin tenang">
+`open .` itu perintah favorit saya buat orang yang baru mulai. Kamu bisa
+bolak-balik antara terminal dan tampilan yang kamu kenal, kapan pun. Terminal
+bukan ruangan terkunci. Kamu bisa keluar masuk sesukamu.
+</Callout>
+
+---
+
+## Coba Sekarang, Lima Menit
+
+Jangan cuma dibaca. Ketik ini satu per satu, Enter tiap baris:
+
+```bash
+cd ~
+mkdir latihan-terminal
+cd latihan-terminal
+pwd
+```
+
+Perhatikan `pwd` sekarang nunjukin folder baru itu. Lanjut:
+
+```bash
+echo "halo dari terminal" > catatan.txt
+ls
+cat catatan.txt
+```
+
+Kamu barusan bikin file, lihat daftarnya, dan baca isinya. Tanpa mouse sama sekali.
+
+Sekarang buka pakai mata biasa:
+
+```bash
+open .
+```
+
+Foldernya kebuka di Finder, ada `catatan.txt` di dalamnya. File yang kamu bikin barusan itu file beneran, bukan simulasi.
+
+Kalau mau dibuang:
+
+```bash
+cd ~
+rm -r latihan-terminal
+```
+
+---
+
+## Tiga Hal yang Bikin Orang Panik (Padahal Bukan Masalah)
+
+**"Ada tulisan merah panjang, aku ngerusak sesuatu."** Hampir pasti nggak. Itu pesan error, dan pesan error itu komputer lagi ngasih tahu kamu apa yang dia nggak ngerti. Baca baris pertamanya, biasanya cukup jelas. `command not found` artinya kamu salah ketik nama perintah, itu doang.
+
+**"Kok nggak ada yang terjadi?"** Banyak perintah yang berhasil justru diam. Nggak ada kabar itu kabar baik. Terminal cuma cerewet waktu ada yang salah.
+
+**"Aku nggak bisa nge-paste."** Di Mac pakai `Cmd + V` seperti biasa. Di Windows PowerShell, klik kanan biasanya langsung paste.
+
+<Callout variant="warn" title="Satu perintah yang perlu kamu hormati">
+`rm` itu menghapus, dan **nggak masuk Trash.** Hilang ya hilang. Sebelum
+menekan Enter pada perintah yang ada `rm`-nya, baca ulang sekali. Terutama
+kalau ada `-r` (hapus sampai isinya) di situ. Perintah lain di tulisan ini
+aman, cuma yang ini yang perlu kamu pelan-pelanin.
+</Callout>
+
+---
+
+## Dua Kebiasaan yang Bikin Hidup Enak
+
+**Tekan Tab.** Ketik beberapa huruf awal nama folder, tekan Tab, terminal nyelesaiin sendiri. Lebih cepat, dan nggak salah ketik.
+
+**Tekan panah atas.** Munculin perintah terakhir yang kamu ketik. Tekan lagi, mundur lagi. Nggak perlu ngetik ulang perintah panjang.
+
+Dua ini yang paling kerasa bedanya antara orang yang canggung dan orang yang santai di terminal. Bukan hafalan, cuma refleks.
+
+---
+
+## Habis Ini ke Mana
+
+Kamu sekarang punya semua yang dibutuhkan buat mulai pakai tool AI di terminal. `cd` ke folder project, jalanin tool-nya, selesai.
+
+Yang penting bukan kamu hafal enam perintah tadi. Yang penting layar hitam itu udah nggak terasa asing lagi.
+
+Nanti kalau ada tutorial yang bilang "buka terminal, ketik ini", kamu nggak berhenti di kalimat itu.

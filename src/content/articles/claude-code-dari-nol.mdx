@@ -1,0 +1,209 @@
+---
+title: "Claude Code dari Nol: Sesi Pertama Kamu"
+description: "Bukan tips lanjutan. Ini yang paling awal: pasang, login, buka project, dan lewatin sesi pertama tanpa bingung. Sekitar dua puluh menit sampai jalan."
+week: "W2"
+category: "tools"
+readingTime: "9 menit"
+order: 7
+---
+
+Di situs ini udah ada artikel power tips Claude Code. Isinya bagus, tapi itu buat orang yang udah jalan.
+
+Yang ini buat kamu yang belum sama sekali.
+
+<Callout variant="info" title="Versi yang dipakai">
+Claude Code v2.1.220. Kalau ada yang beda, ketik `/help` di dalam sesi buat
+lihat daftar terbaru. Itu selalu lebih benar daripada tulisan mana pun,
+termasuk yang ini.
+</Callout>
+
+---
+
+## Sebelum Mulai
+
+Kamu butuh dua hal.
+
+**Terminal yang nggak bikin kamu takut.** Kalau kata "terminal" masih bikin ragu, baca [Terminal buat Kamu yang Belum Pernah Buka Sama Sekali](/artikel/terminal-buat-yang-belum-pernah) dulu. Tujuh menit, dan setelahnya bagian ini jadi gampang.
+
+**Akun Claude.** Langganan Pro atau Max, atau kredit API. Salah satunya.
+
+---
+
+## Pasang
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Cek udah masuk:
+
+```bash
+claude --version
+```
+
+Muncul nomor versi, berarti beres.
+
+---
+
+## Login
+
+```bash
+claude
+```
+
+Pertama kali jalan, dia bakal nanya cara login. Pilih yang sesuai punyamu (langganan Claude, atau API key), terus ikutin. Browser bakal kebuka sebentar buat konfirmasi.
+
+Sekali doang. Sesi berikutnya langsung masuk.
+
+---
+
+## Sesi Pertama
+
+Masuk ke folder project kamu dulu. **Ini penting**, karena Claude Code kerja di folder tempat kamu berdiri.
+
+```bash
+cd ~/project-kamu
+claude
+```
+
+Sekarang kamu di dalam. Tampilannya chat.
+
+Sebelum minta apa-apa, lakukan satu hal ini:
+
+```
+/init
+```
+
+Claude bakal baca-baca project kamu, terus bikin file `CLAUDE.md` di folder utama. Isinya catatan soal project: pakai apa, strukturnya gimana, aturan mainnya apa.
+
+Kenapa penting: tiap sesi baru, Claude baca file itu duluan. Jadi kamu nggak perlu jelasin project kamu berulang-ulang tiap hari.
+
+<Callout variant="tip" title="CLAUDE.md itu punya kamu, bukan punya Claude">
+File itu bisa kamu edit sendiri kapan aja. Isi aturan yang kamu mau, misalnya
+"jangan pakai emoji", "pakai bahasa Indonesia", "jangan pernah edit folder
+config". Claude bakal ngikutin. Ini kenop paling berpengaruh yang kamu punya,
+dan paling jarang dipakai orang.
+</Callout>
+
+Commit `CLAUDE.md` ke Git kalau kamu kerja bareng orang lain. Biar semua orang dapat aturan yang sama.
+
+---
+
+## Minta Sesuatu
+
+Sekarang coba minta hal kecil dulu. Jangan yang besar.
+
+```
+Jelasin project ini ngapain, pakai bahasa orang awam.
+Aku bukan programmer.
+```
+
+Claude bakal baca file-filenya, terus jawab. Perhatikan dia nyebut nama file beneran dari project kamu, bukan jawaban umum. Itu bedanya sama chat biasa.
+
+Kalau udah nyaman, baru minta yang mengubah:
+
+```
+Tambahin tombol dark mode di navbar.
+```
+
+Claude bakal nunjukin rencananya, minta izin sebelum ngedit, terus ngerjain.
+
+---
+
+## Tombol Mundur: `/rewind`
+
+Ini yang paling perlu kamu tahu di hari pertama.
+
+```
+/rewind
+```
+
+Balikin perubahan yang Claude bikin. Kalau dia ngedit sesuatu yang nggak kamu mau, atau hasilnya ngaco, ini pintu keluarnya.
+
+**Coba `/rewind` sekali sekarang, waktu taruhannya masih kecil.** Minta Claude bikin perubahan sepele, terus mundurin. Lima belas detik, dan setelahnya kamu bakal jauh lebih berani minta hal-hal besar. Orang yang nggak pernah nyoba rem cenderung nyetir pelan terus.
+
+---
+
+## Empat Perintah Lain yang Sering Kepakai
+
+```
+/clear
+```
+
+Mulai obrolan bersih. Pakai ini tiap ganti topik. Obrolan yang kepanjangan dan campur-campur bikin Claude kehilangan fokus, sama kayak orang.
+
+```
+/compact
+```
+
+Ringkas obrolan panjang jadi padat, tapi konteksnya tetap ada. Pakai kalau kamu masih butuh nyambung tapi obrolannya udah kepanjangan.
+
+```
+/model
+```
+
+Ganti model. Ada yang lebih cepat, ada yang lebih pintar buat kerjaan berat.
+
+```
+/status
+```
+
+Lihat kondisi sesi: model apa yang lagi dipakai, folder mana, akun mana.
+
+Lupa semuanya? `/help` munculin daftar lengkapnya.
+
+---
+
+## Balik ke Obrolan Kemarin
+
+```bash
+claude --continue
+```
+
+Atau `-c`. Lanjutin percakapan terakhir di folder itu.
+
+Mau pilih dari daftar obrolan lama?
+
+```bash
+claude --resume
+```
+
+---
+
+## Kebiasaan yang Bikin Hasilnya Beda Jauh
+
+**Minta satu hal per satu waktu.** "Tambahin halaman about, benerin navbar, terus ganti warna tombol" biasanya menghasilkan tiga pekerjaan setengah jadi. Pecah jadi tiga permintaan.
+
+**Tempel pesan error apa adanya.** Semuanya, jangan dipotong, jangan diringkas. Baris yang buat kamu kelihatan nggak penting sering justru itu kuncinya.
+
+**Sebut nama file kalau kamu tahu.** "Benerin tombol di `src/components/Navbar.jsx`" jauh lebih akurat daripada "benerin tombolnya".
+
+**Bilang kalau kamu nggak ngerti.** "Jelasin lagi, aku nggak paham istilah tadi" itu permintaan yang sah. Claude bakal turunin levelnya.
+
+**Baca sebelum kasih izin.** Waktu Claude minta izin ngedit, dia nunjukin apa yang mau diubah. Baca sebentar. Ini bedanya antara kamu yang mimpin dan kamu yang cuma nge-iya-in.
+
+---
+
+## Kalau Mentok
+
+**`command not found: claude`.** Pemasangannya belum masuk PATH. Tutup terminal, buka lagi. Masih? Jalanin ulang perintah pasangnya.
+
+**Claude ngedit file yang salah.** `/rewind`, terus ulangi permintaanmu dengan nyebut nama file yang benar.
+
+**Jawabannya ngambang, kayak nggak lihat project kamu.** Cek dua hal: kamu udah `cd` ke folder yang benar belum, dan `/init` udah dijalanin belum.
+
+**Makin lama makin ngaco.** Obrolannya kepanjangan. `/clear` buat mulai bersih, atau `/compact` kalau konteksnya masih kamu butuhin.
+
+**Mau cek instalasi bermasalah atau nggak.** Ketik `/doctor` di dalam sesi. Dia periksa kondisi pemasanganmu.
+
+---
+
+## Rencana Tiga Puluh Menit
+
+Kalau kamu mau satu jalur yang jelas buat hari ini:
+
+Bikin folder kosong, `cd` ke situ, jalanin `claude`. Minta dia bikin halaman HTML sederhana apa aja. Lihat hasilnya. `/rewind`. Lihat hasilnya balik. Minta lagi dengan permintaan yang beda. `/clear`. Minta hal lain lagi.
+
+Tiga puluh menit di folder yang nggak kamu sayang, dan kamu bakal lebih paham daripada baca lima artikel.
+
+Habis itu baru buka [power tips](/artikel/claude-code-power-tips). Isinya bakal masuk akal karena kamu udah punya rasanya.
