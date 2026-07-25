@@ -130,7 +130,12 @@ jobs:
             CATATAN="\`ANTHROPIC_API_KEY\` belum dipasang, jadi ini baru bahan mentahnya. Terjemahkan lewat \`/kabar-terjemah\` di Claude Code."
           fi
 
-          gh pr create \
+          # Branch-nya sudah ke-push di atas, dan itu bagian yang paling
+          # berharga. Kalau pembuatan PR ditolak (setelan repo "Allow GitHub
+          # Actions to create and approve pull requests" mati), jangan bikin
+          # seluruh run merah dan bikin hasil tarikannya kelihatan hilang.
+          # Cukup kasih tahu cara bukanya manual.
+          if gh pr create \
             --title "Kabar AI: $JUMLAH edisi baru" \
             --body "$(printf '%s\n\n%s\n\n%s\n' \
               "Ditarik otomatis dari feed Ben's Bites." \
@@ -138,3 +143,8 @@ jobs:
               "PR ini sengaja tidak auto-merge. Arsipnya terjemahan karya berhak cipta, jadi harus ada orang yang melihat sebelum masuk.")" \
             --base main \
             --head "$BRANCH"
+          then
+            echo "PR dibuat."
+          else
+            echo "::warning::Gagal membuat PR, tapi branch $BRANCH sudah ter-push. Nyalakan Settings > Actions > General > Workflow permissions > 'Allow GitHub Actions to create and approve pull requests', atau buka PR-nya manual dari branch itu."
+          fi
