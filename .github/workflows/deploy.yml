@@ -32,10 +32,8 @@ jobs:
         with:
           bun-version: latest
 
-      # --frozen-lockfile: CI gagal kalau bun.lock tidak cocok dengan
-      # package.json, bukan diam-diam menginstal versi lain dari lokal.
       - name: Install
-        run: bun install --frozen-lockfile
+        run: bash .github/install.sh
 
       # `bun run build` menjalankan scripts/pack-skills.sh dulu, yang butuh
       # python3 dan zip. Dua-duanya sudah ada di image ubuntu-latest.
@@ -62,7 +60,7 @@ jobs:
           bun-version: latest
 
       - name: Install
-        run: bun install --frozen-lockfile
+        run: bash .github/install.sh
 
       - name: Build
         run: bun run build
