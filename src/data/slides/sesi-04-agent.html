@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesi 4: Agent — Entitas Otonom yang Bisa Memutuskan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+      --bg-page: #1A1A1A;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes drawLine {
+      from { stroke-dashoffset: 200; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes strokeDraw {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.08; }
+      50% { opacity: 0.14; }
+    }
+    @keyframes stackUp1 {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stackUp2 {
+      0%, 20% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stackUp3 {
+      0%, 40% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-active .anim-fade { animation: fadeIn 0.6s ease-out both; }
+    .slide-active .anim-fade-d1 { animation: fadeIn 0.6s 0.15s ease-out both; }
+    .slide-active .anim-fade-d2 { animation: fadeIn 0.6s 0.3s ease-out both; }
+    .slide-active .anim-fade-d3 { animation: fadeIn 0.6s 0.45s ease-out both; }
+    .slide-active .anim-left { animation: fadeInLeft 0.6s ease-out both; }
+    .slide-active .anim-right { animation: fadeInRight 0.6s 0.2s ease-out both; }
+    .slide-active .anim-draw { animation: strokeDraw 1.5s ease-out both; }
+    .slide-active .anim-float { animation: floatUp 3s ease-in-out infinite; }
+    .slide-active .anim-pulse { animation: pulse 3s ease-in-out infinite; }
+    .slide-active .anim-scale { animation: scaleIn 0.5s ease-out both; }
+    .slide-active .anim-stack1 { animation: stackUp1 0.7s ease-out both; }
+    .slide-active .anim-stack2 { animation: stackUp2 0.9s ease-out both; }
+    .slide-active .anim-stack3 { animation: stackUp3 1.1s ease-out both; }
+  /* Fullscreen mode */
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <!-- Title Bar -->
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 4: Agent — Entitas Otonom yang Bisa Memutuskan</span>
+    <span id="slideCounter" style="font-size:10px;font-weight:500;color:var(--text-muted);">1 / 8</span>
+  </div>
+
+  <!-- Slide Container -->
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 08</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;">PENGENALAN AGENTIC AI &mdash; SESI 4</span>
+            <h1 style="font-family:var(--font-primary);font-size:36px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:75%;">Agent &mdash; Entitas Otonom yang Bisa Memutuskan</h1>
+            <div style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;">Memahami apa itu agent, bagaimana ia berbeda dari chatbot, dan bagaimana ia bekerja secara otonom.</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Definisi Agent -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:55% 45%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">DEFINISI</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Apa Itu Agent?</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:15px;font-weight:400;line-height:1.7;color:var(--text-mid);">Agent adalah <strong>konfigurasi yang bisa dipakai ulang</strong> untuk mendefinisikan kepribadian dan kemampuan AI.</p>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-muted);margin-top:12px;">Sekali dibuat, bisa dipakai berulang kali di banyak sesi. Agent memiliki model (otak), aturan dasar, tools, skills, dan koneksi ke layanan luar.</p>
+          </div>
+          <div style="padding:48px 56px 48px 24px;display:flex;align-items:center;justify-content:center;">
+            <!-- Robot/Agent icon illustration -->
+            <svg width="200" height="200" viewBox="0 0 200 200" style="animation:floatUp 3s ease-in-out infinite;">
+              <rect x="50" y="60" width="100" height="100" rx="16" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="100" cy="40" r="20" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="2"/>
+              <line x1="100" y1="60" x2="100" y2="60" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="80" cy="100" r="8" fill="var(--secondary)" opacity="0.3" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="120" cy="100" r="8" fill="var(--secondary)" opacity="0.3" stroke="var(--secondary)" stroke-width="1.5"/>
+              <line x1="85" y1="130" x2="115" y2="130" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="30" y1="95" x2="50" y2="105" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="150" y1="105" x2="170" y2="95" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="25" cy="92" r="5" fill="var(--primary)" opacity="0.2"/>
+              <circle cx="175" cy="92" r="5" fill="var(--primary)" opacity="0.2"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: Anatomi Agent -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 08</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">ANATOMI</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Anatomi Sebuah Agent</h2>
+          </div>
+          <!-- Diagram: Agent anatomy as nested boxes -->
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+            <svg width="820" height="340" viewBox="0 0 820 340">
+              <!-- Outer agent box -->
+              <rect x="10" y="10" width="800" height="320" rx="16" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="8 4"/>
+              <!-- Component boxes -->
+              <rect x="40" y="60" width="220" height="70" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+              <circle cx="70" cy="95" r="16" fill="var(--primary)" opacity="0.15"/>
+              <rect x="290" y="60" width="220" height="70" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+              <circle cx="320" cy="95" r="16" fill="var(--secondary)" opacity="0.15"/>
+              <rect x="540" y="60" width="240" height="70" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+              <circle cx="570" cy="95" r="16" fill="var(--primary)" opacity="0.15"/>
+              <rect x="40" y="170" width="220" height="70" rx="10" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="70" cy="205" r="16" fill="var(--secondary)" opacity="0.15"/>
+              <rect x="290" y="170" width="220" height="70" rx="10" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.5"/>
+              <circle cx="320" cy="205" r="16" fill="var(--primary)" opacity="0.15"/>
+              <rect x="540" y="170" width="240" height="70" rx="10" fill="var(--surface)" stroke="var(--primary-light)" stroke-width="1.5"/>
+              <circle cx="570" cy="205" r="16" fill="var(--primary-light)" opacity="0.15"/>
+            </svg>
+            <!-- HTML labels over SVG -->
+            <span style="position:absolute;top:12px;left:40px;font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--primary);letter-spacing:0.06em;text-transform:uppercase;">AGENT</span>
+            <!-- Row 1 labels -->
+            <div style="position:absolute;top:72px;left:110px;width:150px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">Model</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Otak: Claude Sonnet, Opus, dll</span>
+            </div>
+            <div style="position:absolute;top:72px;left:360px;width:150px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">System Prompt</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Kepribadian & aturan dasar</span>
+            </div>
+            <div style="position:absolute;top:72px;left:610px;width:170px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">Tools</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Baca file, terminal, browsing</span>
+            </div>
+            <!-- Row 2 labels -->
+            <div style="position:absolute;top:182px;left:110px;width:150px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">Skills</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Keahlian domain-specific</span>
+            </div>
+            <div style="position:absolute;top:182px;left:360px;width:150px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">MCP Servers</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Koneksi layanan eksternal</span>
+            </div>
+            <div style="position:absolute;top:182px;left:610px;width:170px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:700;color:var(--text);display:block;">Callable Agents</span>
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">Agent lain yang bisa dipanggil</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Chatbot vs Agent -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 08</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">PERBANDINGAN</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Chatbot vs Agent</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+            <!-- Chatbot column -->
+            <div style="background:var(--bg);border-radius:8px;padding:20px;border-top:3px solid var(--rule);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="color:var(--text-muted);width:24px;height:24px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:15px;font-weight:700;color:var(--text);">Chatbot</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Menjawab pertanyaan</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--danger);font-size:14px;">&#10007;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);">Menggunakan tools</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--danger);font-size:14px;">&#10007;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);">Memutuskan langkah sendiri</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--danger);font-size:14px;">&#10007;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);">Iterasi sampai berhasil</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--danger);font-size:14px;">&#10007;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);">Belajar dari error (dalam sesi)</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--danger);font-size:14px;">&#10007;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);">Memanggil agent lain</span></div>
+              </div>
+            </div>
+            <!-- Agent column -->
+            <div style="background:var(--bg);border-radius:8px;padding:20px;border-top:3px solid var(--primary);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <span style="color:var(--primary);width:24px;height:24px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:15px;font-weight:700;color:var(--text);">Agent</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Menjawab pertanyaan</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Menggunakan tools (file, terminal, API)</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Memutuskan langkah sendiri</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Iterasi sampai berhasil</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Belajar dari error (dalam sesi)</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="color:var(--secondary);font-size:14px;">&#10003;</span><span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Memanggil agent lain</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: Agent Lifecycle -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 08</span>
+          <div style="margin-bottom:28px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">LIFECYCLE</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Agent Lifecycle</h2>
+          </div>
+          <!-- Lifecycle flow diagram -->
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+            <svg width="800" height="200" viewBox="0 0 800 200">
+              <!-- Connecting arrows -->
+              <line x1="185" y1="100" x2="245" y2="100" stroke="var(--primary)" stroke-width="2" stroke-dasharray="200" stroke-dashoffset="0" style="animation:drawLine 1s ease forwards;"/>
+              <polygon points="240,94 252,100 240,106" fill="var(--primary)"/>
+              <line x1="385" y1="100" x2="445" y2="100" stroke="var(--primary)" stroke-width="2"/>
+              <polygon points="440,94 452,100 440,106" fill="var(--primary)"/>
+              <line x1="585" y1="100" x2="645" y2="100" stroke="var(--primary)" stroke-width="2"/>
+              <polygon points="640,94 652,100 640,106" fill="var(--primary)"/>
+              <!-- Step circles -->
+              <circle cx="100" cy="100" r="50" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="100" cy="100" r="42" fill="var(--primary)" opacity="0.08"/>
+              <circle cx="320" cy="100" r="50" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2"/>
+              <circle cx="320" cy="100" r="42" fill="var(--secondary)" opacity="0.08"/>
+              <circle cx="520" cy="100" r="50" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="520" cy="100" r="42" fill="var(--primary)" opacity="0.08"/>
+              <circle cx="730" cy="100" r="50" fill="var(--surface)" stroke="var(--text-muted)" stroke-width="2"/>
+              <circle cx="730" cy="100" r="42" fill="var(--text-muted)" opacity="0.06"/>
+            </svg>
+            <!-- Step labels -->
+            <div style="position:absolute;text-align:center;width:90px;left:55px;top:50%;transform:translateY(-50%);">
+              <span style="font-family:var(--font-primary);font-size:18px;font-weight:800;color:var(--primary);display:block;">1</span>
+              <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;color:var(--text);display:block;">Create</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:90px;left:275px;top:50%;transform:translateY(-50%);">
+              <span style="font-family:var(--font-primary);font-size:18px;font-weight:800;color:var(--secondary);display:block;">2</span>
+              <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;color:var(--text);display:block;">Session</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:90px;left:475px;top:50%;transform:translateY(-50%);">
+              <span style="font-family:var(--font-primary);font-size:18px;font-weight:800;color:var(--primary);display:block;">3</span>
+              <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;color:var(--text);display:block;">Update</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:90px;left:685px;top:50%;transform:translateY(-50%);">
+              <span style="font-family:var(--font-primary);font-size:18px;font-weight:800;color:var(--text-muted);display:block;">4</span>
+              <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;color:var(--text);display:block;">Archive</span>
+            </div>
+            <!-- Descriptions below -->
+            <div style="position:absolute;text-align:center;width:120px;left:40px;top:calc(50% + 60px);">
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);line-height:1.4;">Definisikan nama, model, prompt, tools</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:120px;left:260px;top:calc(50% + 60px);">
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);line-height:1.4;">Mulai percakapan, agent bekerja</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:120px;left:460px;top:calc(50% + 60px);">
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);line-height:1.4;">Ubah konfigurasi, versi baru otomatis</span>
+            </div>
+            <div style="position:absolute;text-align:center;width:120px;left:670px;top:calc(50% + 60px);">
+              <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);line-height:1.4;">Read-only, sesi tetap berjalan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Multi-Agent Orchestration -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:1fr 1fr;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 08</span>
+          <!-- Illustration side -->
+          <div style="background:var(--accent-wash);display:flex;align-items:center;justify-content:center;padding:40px;position:relative;">
+            <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.03;pointer-events:none;">
+              <defs><pattern id="grid6" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--primary)"/></pattern></defs>
+              <rect width="100%" height="100%" fill="url(#grid6)"/>
+            </svg>
+            <!-- Multi-agent diagram -->
+            <svg width="340" height="320" viewBox="0 0 340 320" style="position:relative;z-index:1;">
+              <!-- Central orchestrator -->
+              <circle cx="170" cy="160" r="45" fill="var(--primary)" opacity="0.12" stroke="var(--primary)" stroke-width="2"/>
+              <!-- Research agent -->
+              <circle cx="80" cy="60" r="32" fill="var(--secondary)" opacity="0.12" stroke="var(--secondary)" stroke-width="1.5"/>
+              <!-- Writing agent -->
+              <circle cx="260" cy="60" r="32" fill="var(--primary)" opacity="0.12" stroke="var(--primary)" stroke-width="1.5"/>
+              <!-- Review agent -->
+              <circle cx="170" cy="280" r="32" fill="var(--primary-light)" opacity="0.12" stroke="var(--primary-light)" stroke-width="1.5"/>
+              <!-- Connecting lines -->
+              <line x1="120" y1="90" x2="140" y2="130" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+              <line x1="220" y1="90" x2="200" y2="130" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+              <line x1="170" y1="205" x2="170" y2="248" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+              <!-- Arrow heads -->
+              <polygon points="138,125 145,133 133,133" fill="var(--primary)" opacity="0.5"/>
+              <polygon points="202,125 207,133 195,133" fill="var(--primary)" opacity="0.5"/>
+              <polygon points="170,243 176,251 164,251" fill="var(--primary)" opacity="0.5"/>
+            </svg>
+            <!-- Labels over SVG -->
+            <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--font-primary);font-size:10px;font-weight:700;color:var(--primary);text-align:center;z-index:2;pointer-events:none;">Orchestrator</span>
+            <span style="position:absolute;top:52px;left:68px;font-family:var(--font-primary);font-size:10px;font-weight:600;color:var(--secondary);z-index:2;">Research</span>
+            <span style="position:absolute;top:52px;right:68px;font-family:var(--font-primary);font-size:10px;font-weight:600;color:var(--primary);z-index:2;">Writing</span>
+            <span style="position:absolute;bottom:52px;left:50%;transform:translateX(-50%);font-family:var(--font-primary);font-size:10px;font-weight:600;color:var(--primary-light);z-index:2;">Review</span>
+          </div>
+          <!-- Text side -->
+          <div style="display:flex;flex-direction:column;justify-content:center;padding:48px 56px 48px 40px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;">MULTI-AGENT</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Agent Memanggil Agent Lain</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Setiap agent fokus ke satu keahlian, lalu dikoordinasi oleh agent utama. Ini disebut <strong>callable agents</strong>.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);"><strong>Research agent</strong> kumpulkan data dari web</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);"><strong>Writing agent</strong> tulis artikel berdasar data</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary-light);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);"><strong>Review agent</strong> evaluasi kualitas output</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: Ringkasan -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--accent-wash);display:flex;align-items:center;padding:0 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">07 / 08</span>
+          <div style="max-width:65%;position:relative;z-index:1;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">RINGKASAN</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:20px;">Poin Penting Sesi 4</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:20px;border-radius:1px;"></div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:14px;color:var(--text-mid);line-height:1.5;">Agent = konfigurasi reusable (model + prompt + tools + skills)</span>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:14px;color:var(--text-mid);line-height:1.5;">Beda dari chatbot: bisa pakai tools, ambil keputusan, dan iterasi sendiri</span>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:14px;color:var(--text-mid);line-height:1.5;">Lifecycle: Create &rarr; Session &rarr; Update &rarr; Archive</span>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:14px;color:var(--text-mid);line-height:1.5;">Multi-agent: agent bisa memanggil agent lain (callable agents)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: Closing -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 80px;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">08 / 08</span>
+          <span style="font-family:var(--font-primary);font-size:10px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);margin-bottom:28px;position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+          <h2 style="font-family:var(--font-primary);font-size:36px;font-weight:800;line-height:1.2;color:var(--bg);margin-bottom:12px;position:relative;z-index:1;">Terima Kasih</h2>
+          <p style="font-family:var(--font-primary);font-size:15px;font-weight:400;color:rgba(255,255,255,0.5);margin-bottom:32px;line-height:1.6;position:relative;z-index:1;max-width:500px;">Selanjutnya: Sesi 5 &mdash; Bagaimana Ketiganya Bekerja Bersama</p>
+          <span style="display:inline-block;font-family:var(--font-primary);font-size:14px;font-weight:600;color:#fff;background:var(--primary);padding:12px 36px;border-radius:8px;letter-spacing:0.02em;position:relative;z-index:1;">Lanjut ke Sesi 5</span>
+          <span style="margin-top:24px;font-family:var(--font-primary);font-size:12px;font-weight:400;color:rgba(255,255,255,0.3);position:relative;z-index:1;">founderplus.id/academy</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&larr; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &rarr;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 8;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : 'var(--rule)';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+      document.querySelectorAll('.slide').forEach((s, i) => {
+        s.classList.toggle('slide-active', i === current);
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+<button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">⛶ Fullscreen</button>
+<script>
+function toggleFS(){
+  document.body.classList.toggle("fullscreen-mode");
+  var c=document.body.querySelector("div:nth-child(2)");
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    c.style.transform="scale("+s+")";
+    document.getElementById("fsBtn").textContent="✕ Keluar";
+  }else{
+    c.style.transform="";
+    document.getElementById("fsBtn").textContent="⛶ Fullscreen";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+  if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+});
+window.addEventListener("resize",function(){
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+  }
+});
+</script>
+</body>
+</html>

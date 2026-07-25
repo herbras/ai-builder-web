@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesi 13: RTK — Token Optimization Best Practice</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes strokeDash {
+      from { stroke-dashoffset: 800; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes growBar {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes funnelFlow {
+      0% { opacity: 0; transform: translateY(-10px); }
+      30% { opacity: 1; transform: translateY(0); }
+      70% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(10px); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 30; }
+      to { stroke-dashoffset: 0; }
+    }
+  /* Fullscreen mode */
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 13: RTK — Token Optimization Best Practice</span>
+    <span id="slideCounter" style="font-size:11px;font-weight:500;color:var(--text-muted);">1 / 8</span>
+  </div>
+
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <!-- Animated terminal icon -->
+            <svg width="120" height="80" viewBox="0 0 120 80" style="position:absolute;top:50%;right:120px;transform:translateY(-50%);opacity:0.12;animation:floatY 3s ease-in-out infinite;">
+              <rect x="5" y="5" width="110" height="70" rx="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+              <line x1="5" y1="20" x2="115" y2="20" stroke="#fff" stroke-width="1" opacity="0.5"/>
+              <text x="20" y="42" font-family="monospace" font-size="10" fill="#fff" opacity="0.6">$ rtk git status</text>
+              <text x="20" y="58" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.8">48.7% saved</text>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 08</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;animation:fadeIn 0.6s ease-out;">SESI 13 DARI 15</span>
+            <h1 style="font-family:var(--font-primary);font-size:40px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:75%;animation:fadeInUp 0.8s ease-out;">RTK — Token Optimization Best Practice</h1>
+            <div style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;animation:fadeIn 1s ease-out 0.3s both;">Pengenalan Agentic AI &mdash; AI Builder bareng Ibrahim</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Problem — Token Noise -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:50% 50%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">MASALAH</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Command Output = Token Noise</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Setiap kali AI agent menjalankan command, output-nya dikonsumsi sebagai token. Banyak informasi yang <strong>tidak relevan</strong> untuk task.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;animation:slideRight 0.6s ease-out 0.2s both;">
+                <code style="font-size:12px;background:var(--accent-wash);padding:3px 8px;border-radius:4px;color:var(--primary-deep);font-weight:600;">ls -la</code>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">permission, owner, date — tidak perlu</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;animation:slideRight 0.6s ease-out 0.4s both;">
+                <code style="font-size:12px;background:var(--accent-wash);padding:3px 8px;border-radius:4px;color:var(--primary-deep);font-weight:600;">git diff</code>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">full context — cuma butuh changed lines</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;animation:slideRight 0.6s ease-out 0.6s both;">
+                <code style="font-size:12px;background:var(--accent-wash);padding:3px 8px;border-radius:4px;color:var(--primary-deep);font-weight:600;">curl</code>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">full HTML — cuma butuh content tertentu</span>
+              </div>
+            </div>
+          </div>
+          <!-- Visual: noisy terminal -->
+          <div style="padding:48px 56px 48px 24px;display:flex;align-items:center;justify-content:center;">
+            <svg width="340" height="280" viewBox="0 0 340 280">
+              <rect x="10" y="10" width="320" height="260" rx="8" fill="var(--text)" opacity="0.95"/>
+              <rect x="10" y="10" width="320" height="28" rx="8" fill="var(--text)"/>
+              <rect x="10" y="30" width="320" height="8" fill="var(--text)"/>
+              <!-- Noise lines -->
+              <g font-family="monospace" font-size="10" opacity="0.3">
+                <text x="22" y="56" fill="#aaa">drwxr-xr-x  12 user staff  384 Apr 10</text>
+                <text x="22" y="68" fill="#aaa">-rw-r--r--   1 user staff 2048 Apr 09</text>
+                <text x="22" y="80" fill="#aaa">-rw-r--r--   1 user staff  512 Apr 08</text>
+                <text x="22" y="92" fill="#aaa">drwxr-xr-x   5 user staff  160 Apr 07</text>
+                <text x="22" y="104" fill="#aaa">-rw-r--r--   1 user staff 1024 Apr 06</text>
+                <text x="22" y="116" fill="#aaa">drwxr-xr-x   3 user staff   96 Apr 05</text>
+                <text x="22" y="128" fill="#aaa">-rw-r--r--   1 user staff  768 Apr 04</text>
+              </g>
+              <!-- Highlight: useful part -->
+              <rect x="18" y="146" width="300" height="40" rx="4" fill="var(--secondary)" opacity="0.08"/>
+              <g font-family="monospace" font-size="10">
+                <text x="22" y="162" fill="var(--secondary)" opacity="0.9">README.md</text>
+                <text x="22" y="176" fill="var(--secondary)" opacity="0.9">src/  package.json  tsconfig.json</text>
+              </g>
+              <!-- Label -->
+              <text x="22" y="210" font-family="var(--font-primary)" font-size="10" fill="#9F1239" font-weight="600">Noise (token terbuang)</text>
+              <line x1="22" y1="215" x2="160" y2="215" stroke="#9F1239" stroke-width="1" opacity="0.5"/>
+              <text x="22" y="240" font-family="var(--font-primary)" font-size="10" fill="var(--secondary)" font-weight="600">Info yang dibutuhkan agent</text>
+              <line x1="22" y1="245" x2="160" y2="245" stroke="var(--secondary)" stroke-width="1" opacity="0.5"/>
+              <!-- Animated red X overlay -->
+              <g style="animation:pulseGlow 2s ease-in-out infinite;">
+                <rect x="14" y="48" width="312" height="92" rx="4" fill="none" stroke="#9F1239" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.5"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: What is RTK + How it works -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:1fr 1fr;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 08</span>
+          <!-- Illustration: Filter funnel -->
+          <div style="background:var(--accent-wash);display:flex;align-items:center;justify-content:center;padding:40px;position:relative;">
+            <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.03;pointer-events:none;">
+              <defs><pattern id="grid3" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--primary)"/></pattern></defs>
+              <rect width="100%" height="100%" fill="url(#grid3)"/>
+            </svg>
+            <svg width="320" height="400" viewBox="0 0 320 400" style="position:relative;z-index:1;">
+              <!-- Agent box at top -->
+              <rect x="90" y="10" width="140" height="44" rx="8" fill="var(--primary)" opacity="0.12" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="160" y="37" text-anchor="middle" font-family="var(--font-primary)" font-size="13" font-weight="600" fill="var(--primary)">AI Agent</text>
+              <!-- Arrow down -->
+              <line x1="160" y1="54" x2="160" y2="84" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+              <polygon points="155,80 165,80 160,90" fill="var(--primary)" opacity="0.4"/>
+              <!-- Command label -->
+              <text x="160" y="72" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--text-muted)">git status</text>
+              <!-- Hook box -->
+              <rect x="70" y="94" width="180" height="40" rx="6" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="160" y="118" text-anchor="middle" font-family="var(--font-primary)" font-size="12" font-weight="600" fill="var(--text)">Hook Intercept</text>
+              <!-- Arrow down -->
+              <line x1="160" y1="134" x2="160" y2="164" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+              <polygon points="155,160 165,160 160,170" fill="var(--primary)" opacity="0.4"/>
+              <text x="160" y="152" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--text-muted)">rtk git status</text>
+              <!-- RTK Funnel -->
+              <polygon points="80,174 240,174 200,260 120,260" fill="var(--primary)" opacity="0.08" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="160" y="200" text-anchor="middle" font-family="var(--font-primary)" font-size="14" font-weight="700" fill="var(--primary)">RTK Filter</text>
+              <text x="160" y="218" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">Buang noise</text>
+              <text x="160" y="230" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">Pertahankan esensial</text>
+              <!-- Animated particles flowing into funnel -->
+              <circle cx="100" cy="178" r="3" fill="var(--text-muted)" opacity="0.3" style="animation:funnelFlow 2s ease-in-out infinite;"/>
+              <circle cx="140" cy="178" r="3" fill="var(--text-muted)" opacity="0.3" style="animation:funnelFlow 2s ease-in-out 0.3s infinite;"/>
+              <circle cx="180" cy="178" r="3" fill="var(--text-muted)" opacity="0.3" style="animation:funnelFlow 2s ease-in-out 0.6s infinite;"/>
+              <circle cx="220" cy="178" r="3" fill="var(--text-muted)" opacity="0.3" style="animation:funnelFlow 2s ease-in-out 0.9s infinite;"/>
+              <!-- Filtered output particles -->
+              <circle cx="150" cy="262" r="3" fill="var(--secondary)" style="animation:funnelFlow 2s ease-in-out 1.2s infinite;"/>
+              <circle cx="170" cy="262" r="3" fill="var(--secondary)" style="animation:funnelFlow 2s ease-in-out 1.5s infinite;"/>
+              <!-- Arrow down -->
+              <line x1="160" y1="264" x2="160" y2="294" stroke="var(--secondary)" stroke-width="1.5" opacity="0.5"/>
+              <polygon points="155,290 165,290 160,300" fill="var(--secondary)" opacity="0.5"/>
+              <!-- Clean output box -->
+              <rect x="70" y="304" width="180" height="50" rx="8" fill="var(--secondary)" opacity="0.1" stroke="var(--secondary)" stroke-width="1.5"/>
+              <text x="160" y="326" text-anchor="middle" font-family="var(--font-primary)" font-size="12" font-weight="600" fill="var(--secondary)">Output Bersih</text>
+              <text x="160" y="344" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">Lebih sedikit token</text>
+            </svg>
+          </div>
+          <!-- Text side -->
+          <div style="display:flex;flex-direction:column;justify-content:center;padding:48px 56px 48px 40px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;">CARA KERJA</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Apa itu RTK?</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:20px;"><strong>RTK (Rust Token Killer)</strong> adalah CLI proxy yang ditulis di Rust. Bekerja sebagai "filter" antara agent dan command output.</p>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:20px;">RTK bekerja <strong>transparan</strong> via hook — agent tidak perlu tahu RTK ada. Setiap command otomatis di-rewrite.</p>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="color:var(--secondary);width:20px;height:20px;display:inline-flex;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Zero overhead — agent tidak perlu berubah</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Data — Real Savings -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 08</span>
+          <svg width="180" height="180" viewBox="0 0 180 180" style="position:absolute;bottom:-40px;right:-20px;opacity:0.04;">
+            <circle cx="90" cy="90" r="85" fill="var(--primary)"/>
+            <circle cx="140" cy="40" r="45" fill="var(--secondary)"/>
+          </svg>
+          <div style="margin-bottom:28px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">DATA FOUNDERPLUS</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Hasil Nyata Token Savings</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;">
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--primary);animation:fadeInUp 0.6s ease-out 0.1s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--primary);line-height:1;display:block;margin-bottom:8px;">1.081</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Commands Diproses</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">Total commands melalui RTK</span>
+              <svg width="100%" height="30" viewBox="0 0 120 30" style="margin-top:12px;">
+                <polyline points="0,25 20,22 40,18 60,20 80,12 100,8 120,10" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" opacity="0.5" style="animation:strokeDash 2s ease-out forwards;" stroke-dasharray="200" stroke-dashoffset="200"/>
+              </svg>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--secondary);animation:fadeInUp 0.6s ease-out 0.3s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--secondary);line-height:1;display:block;margin-bottom:8px;">803K</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Token Dihemat</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">Dari total 1,6 juta token input</span>
+              <!-- Donut -->
+              <svg width="60" height="60" viewBox="0 0 60 60" style="margin-top:10px;">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="var(--rule)" stroke-width="6"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="var(--secondary)" stroke-width="6" stroke-dasharray="67.2 138.2" stroke-linecap="round" transform="rotate(-90 30 30)" style="animation:strokeDash 1.5s ease-out forwards;"/>
+                <text x="30" y="34" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="700" fill="var(--text)">48.7%</text>
+              </svg>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--primary);animation:fadeInUp 0.6s ease-out 0.5s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--primary);line-height:1;display:block;margin-bottom:8px;">9:39</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Total Exec Time</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">9 menit 39 detik total</span>
+              <div style="margin-top:14px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: Bar Chart — Top Savings by Command -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:35% 65%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">TOP SAVINGS</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:12px;">Savings per Command</h2>
+            <p style="font-family:var(--font-primary);font-size:13px;font-weight:400;line-height:1.6;color:var(--text-muted);margin-bottom:20px;">curl mencapai 100% savings, ls 49.5%, git diff 59%. Setiap command punya strategi filter berbeda.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:12px;height:12px;border-radius:3px;background:var(--primary);"></div>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Avg Savings %</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:12px;height:12px;border-radius:3px;background:var(--secondary);"></div>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Token Saved (K)</span>
+              </div>
+            </div>
+          </div>
+          <div style="padding:40px 56px 40px 0;display:flex;align-items:center;justify-content:center;">
+            <svg width="420" height="320" viewBox="0 0 420 320">
+              <!-- Grid -->
+              <line x1="60" y1="30" x2="60" y2="270" stroke="var(--rule)" stroke-width="1"/>
+              <line x1="60" y1="270" x2="400" y2="270" stroke="var(--rule)" stroke-width="1"/>
+              <line x1="60" y1="200" x2="400" y2="200" stroke="var(--rule)" stroke-width="0.5" stroke-dasharray="4"/>
+              <line x1="60" y1="130" x2="400" y2="130" stroke="var(--rule)" stroke-width="0.5" stroke-dasharray="4"/>
+              <line x1="60" y1="60" x2="400" y2="60" stroke="var(--rule)" stroke-width="0.5" stroke-dasharray="4"/>
+              <!-- Y labels -->
+              <text x="52" y="274" text-anchor="end" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">0</text>
+              <text x="52" y="204" text-anchor="end" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">33%</text>
+              <text x="52" y="134" text-anchor="end" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">66%</text>
+              <text x="52" y="64" text-anchor="end" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">100%</text>
+              <!-- curl: 100% savings, 246.7K tokens -->
+              <rect x="80" y="60" width="30" height="210" rx="3" fill="var(--primary)" opacity="0.85" style="transform-origin:80px 270px;animation:growBar 0.8s ease-out 0.2s both;"/>
+              <rect x="114" y="118" width="30" height="152" rx="3" fill="var(--secondary)" opacity="0.65" style="transform-origin:114px 270px;animation:growBar 0.8s ease-out 0.3s both;"/>
+              <!-- git diff: 59% -->
+              <rect x="168" y="146" width="30" height="124" rx="3" fill="var(--primary)" opacity="0.85" style="transform-origin:168px 270px;animation:growBar 0.8s ease-out 0.4s both;"/>
+              <rect x="202" y="228" width="30" height="42" rx="3" fill="var(--secondary)" opacity="0.65" style="transform-origin:202px 270px;animation:growBar 0.8s ease-out 0.5s both;"/>
+              <!-- ls: 49.5% -->
+              <rect x="256" y="166" width="30" height="104" rx="3" fill="var(--primary)" opacity="0.85" style="transform-origin:256px 270px;animation:growBar 0.8s ease-out 0.6s both;"/>
+              <rect x="290" y="195" width="30" height="75" rx="3" fill="var(--secondary)" opacity="0.65" style="transform-origin:290px 270px;animation:growBar 0.8s ease-out 0.7s both;"/>
+              <!-- grep: 39.9% -->
+              <rect x="344" y="186" width="30" height="84" rx="3" fill="var(--primary)" opacity="0.85" style="transform-origin:344px 270px;animation:growBar 0.8s ease-out 0.8s both;"/>
+              <rect x="378" y="262" width="30" height="8" rx="3" fill="var(--secondary)" opacity="0.65" style="transform-origin:378px 270px;animation:growBar 0.8s ease-out 0.9s both;"/>
+              <!-- X labels -->
+              <text x="112" y="290" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text-mid)">curl</text>
+              <text x="112" y="303" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">246.7K</text>
+              <text x="198" y="290" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text-mid)">git diff</text>
+              <text x="198" y="303" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">63.2K</text>
+              <text x="286" y="290" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text-mid)">ls</text>
+              <text x="286" y="303" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">118.3K</text>
+              <text x="374" y="290" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text-mid)">grep</text>
+              <text x="374" y="303" text-anchor="middle" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">12.9K</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Detailed Table — Top Savings by Command -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 08</span>
+          <div style="margin-bottom:20px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:8px;display:block;">DATA DETAIL</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Top Savings per Command</h2>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+            <table style="width:100%;border-collapse:separate;border-spacing:0;font-family:var(--font-primary);">
+              <thead>
+                <tr>
+                  <th style="text-align:left;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;border-bottom:2px solid var(--primary);">Command</th>
+                  <th style="text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;border-bottom:2px solid var(--primary);">Count</th>
+                  <th style="text-align:right;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;border-bottom:2px solid var(--primary);">Token Saved</th>
+                  <th style="text-align:left;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;border-bottom:2px solid var(--primary);min-width:260px;">Avg Savings</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="animation:fadeInUp 0.5s ease-out 0.1s both;">
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><code style="font-size:13px;font-weight:600;background:var(--accent-wash);padding:3px 10px;border-radius:4px;color:var(--primary-deep);">curl</code><span style="font-size:11px;color:var(--text-muted);margin-left:8px;">(web fetch)</span></td>
+                  <td style="text-align:center;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">2</td>
+                  <td style="text-align:right;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">246.700</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:18px;background:var(--rule);border-radius:4px;overflow:hidden;"><div style="width:100%;height:100%;background:var(--primary);border-radius:4px;animation:growBar 0.8s ease-out 0.2s both;transform-origin:left center;"></div></div><span style="font-size:13px;font-weight:700;color:var(--primary);min-width:44px;text-align:right;">100%</span></div></td>
+                </tr>
+                <tr style="animation:fadeInUp 0.5s ease-out 0.2s both;">
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><code style="font-size:13px;font-weight:600;background:var(--accent-wash);padding:3px 10px;border-radius:4px;color:var(--primary-deep);">ls -la</code></td>
+                  <td style="text-align:center;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">31</td>
+                  <td style="text-align:right;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">118.300</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:18px;background:var(--rule);border-radius:4px;overflow:hidden;"><div style="width:49.5%;height:100%;background:var(--secondary);border-radius:4px;animation:growBar 0.8s ease-out 0.3s both;transform-origin:left center;"></div></div><span style="font-size:13px;font-weight:700;color:var(--secondary);min-width:44px;text-align:right;">49,5%</span></div></td>
+                </tr>
+                <tr style="animation:fadeInUp 0.5s ease-out 0.3s both;">
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><code style="font-size:13px;font-weight:600;background:var(--accent-wash);padding:3px 10px;border-radius:4px;color:var(--primary-deep);">read</code><span style="font-size:11px;color:var(--text-muted);margin-left:8px;">(file)</span></td>
+                  <td style="text-align:center;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">72</td>
+                  <td style="text-align:right;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">85.500</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:18px;background:var(--rule);border-radius:4px;overflow:hidden;"><div style="width:13.8%;height:100%;background:var(--primary);border-radius:4px;opacity:0.7;animation:growBar 0.8s ease-out 0.4s both;transform-origin:left center;"></div></div><span style="font-size:13px;font-weight:700;color:var(--primary);min-width:44px;text-align:right;">13,8%</span></div></td>
+                </tr>
+                <tr style="animation:fadeInUp 0.5s ease-out 0.4s both;">
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><code style="font-size:13px;font-weight:600;background:var(--accent-wash);padding:3px 10px;border-radius:4px;color:var(--primary-deep);">git diff</code></td>
+                  <td style="text-align:center;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">5</td>
+                  <td style="text-align:right;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600;color:var(--text);">63.200</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid var(--rule);"><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:18px;background:var(--rule);border-radius:4px;overflow:hidden;"><div style="width:59%;height:100%;background:var(--secondary);border-radius:4px;animation:growBar 0.8s ease-out 0.5s both;transform-origin:left center;"></div></div><span style="font-size:13px;font-weight:700;color:var(--secondary);min-width:44px;text-align:right;">59%</span></div></td>
+                </tr>
+                <tr style="animation:fadeInUp 0.5s ease-out 0.5s both;">
+                  <td style="padding:12px 16px;"><code style="font-size:13px;font-weight:600;background:var(--accent-wash);padding:3px 10px;border-radius:4px;color:var(--primary-deep);">grep</code></td>
+                  <td style="text-align:center;padding:12px 16px;font-size:14px;font-weight:600;color:var(--text);">52</td>
+                  <td style="text-align:right;padding:12px 16px;font-size:14px;font-weight:600;color:var(--text);">12.900</td>
+                  <td style="padding:12px 16px;"><div style="display:flex;align-items:center;gap:10px;"><div style="flex:1;height:18px;background:var(--rule);border-radius:4px;overflow:hidden;"><div style="width:39.9%;height:100%;background:var(--primary);border-radius:4px;opacity:0.7;animation:growBar 0.8s ease-out 0.6s both;transform-origin:left center;"></div></div><span style="font-size:13px;font-weight:700;color:var(--primary);min-width:44px;text-align:right;">39,9%</span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: 4 Reasons Best Practice -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">07 / 08</span>
+          <div style="margin-bottom:28px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">KENAPA BEST PRACTICE?</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">4 Alasan Menggunakan RTK</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;align-content:center;">
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;animation:fadeInUp 0.5s ease-out 0.1s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20v14H2z" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.5"/></svg>
+              </span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Cost Reduction</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">48,7% token savings = hampir separuh biaya operasional hilang.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;animation:fadeInUp 0.5s ease-out 0.2s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Zero Overhead</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Hook-based — agent tidak perlu berubah. Install sekali, otomatis aktif.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;animation:fadeInUp 0.5s ease-out 0.3s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+              </span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Speed</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Output lebih kecil = response lebih cepat dari AI agent.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;animation:fadeInUp 0.5s ease-out 0.4s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Focus</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Agent terima info relevan saja. Kurang noise = keputusan lebih baik.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: Closing — Asymmetric layout -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:grid;grid-template-columns:55% 45%;align-items:center;padding:0;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">08 / 08</span>
+          <!-- Left: big stat -->
+          <div style="padding:56px 40px 56px 64px;position:relative;z-index:1;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);display:block;margin-bottom:24px;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="font-family:var(--font-primary);font-size:72px;font-weight:800;color:var(--secondary);line-height:1;display:block;letter-spacing:-0.02em;animation:fadeInUp 0.8s ease-out;">48,7%</span>
+            <span style="font-family:var(--font-primary);font-size:18px;font-weight:600;color:rgba(255,255,255,0.6);display:block;margin-top:8px;">Token Dihemat</span>
+            <div style="width:50px;height:3px;background:var(--secondary);margin-top:20px;border-radius:2px;opacity:0.6;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:rgba(255,255,255,0.4);margin-top:16px;line-height:1.6;max-width:340px;">Optimasi sederhana via RTK. Tanpa mengubah cara kerja agent.</p>
+            <!-- Progress indicator -->
+            <div style="margin-top:28px;display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;gap:3px;">
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);"></div>
+              </div>
+            </div>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:500;color:rgba(255,255,255,0.3);margin-top:6px;display:block;">13 / 15 sesi selesai</span>
+          </div>
+          <!-- Right: teaser -->
+          <div style="padding:56px 64px 56px 20px;position:relative;z-index:1;border-left:1px solid rgba(255,255,255,0.06);">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary-light);display:block;margin-bottom:20px;">SESI BERIKUTNYA</span>
+            <h3 style="font-family:var(--font-primary);font-size:24px;font-weight:700;color:#F5F5F5;line-height:1.25;margin-bottom:12px;">AutoResearch</h3>
+            <p style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:rgba(255,255,255,0.45);line-height:1.6;margin-bottom:24px;">Studi kasus Karpathy: 630 baris kode, 700 eksperimen, ratchet loop otonom semalaman.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <code style="font-family:monospace;font-size:12px;color:var(--secondary);background:rgba(0,237,173,0.08);padding:6px 14px;border-radius:6px;border:1px solid rgba(0,237,173,0.15);min-width:180px;">rtk gain</code>
+                <span style="font-family:var(--font-primary);font-size:11px;color:rgba(255,255,255,0.35);">Lihat analytics token savings</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <code style="font-family:monospace;font-size:12px;color:var(--secondary);background:rgba(0,237,173,0.08);padding:6px 14px;border-radius:6px;border:1px solid rgba(0,237,173,0.15);min-width:180px;">rtk gain --history</code>
+                <span style="font-family:var(--font-primary);font-size:11px;color:rgba(255,255,255,0.35);">Lihat history per command</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <code style="font-family:monospace;font-size:12px;color:var(--primary-light);background:rgba(127,45,191,0.08);padding:6px 14px;border-radius:6px;border:1px solid rgba(127,45,191,0.15);min-width:180px;">rtk discover</code>
+                <span style="font-family:var(--font-primary);font-size:11px;color:rgba(255,255,255,0.35);">Analisis peluang optimasi yang terlewat</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <code style="font-family:monospace;font-size:12px;color:var(--primary-light);background:rgba(127,45,191,0.08);padding:6px 14px;border-radius:6px;border:1px solid rgba(127,45,191,0.15);min-width:180px;">rtk proxy &lt;cmd&gt;</code>
+                <span style="font-family:var(--font-primary);font-size:11px;color:rgba(255,255,255,0.35);">Jalankan command tanpa filter (debugging)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&#8592; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &#8594;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 8;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : '#E5E5E5';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+<button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">⛶ Fullscreen</button>
+<script>
+function toggleFS(){
+  document.body.classList.toggle("fullscreen-mode");
+  var c=document.body.querySelector("div:nth-child(2)");
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    c.style.transform="scale("+s+")";
+    document.getElementById("fsBtn").textContent="✕ Keluar";
+  }else{
+    c.style.transform="";
+    document.getElementById("fsBtn").textContent="⛶ Fullscreen";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+  if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+});
+window.addEventListener("resize",function(){
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+  }
+});
+</script>
+</body>
+</html>

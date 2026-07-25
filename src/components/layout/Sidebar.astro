@@ -1,0 +1,27 @@
+---
+import ProgressTracker from '../interactive/ProgressTracker';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  currentWeek?: number;
+}
+
+const { currentWeek } = Astro.props;
+
+const allWeeks = await getCollection('weeks');
+const weeks = allWeeks
+  .map(w => ({ week: w.data.week, title: w.data.title, phase: w.data.phase }))
+  .sort((a, b) => a.week - b.week);
+---
+
+<aside class="hidden lg:block w-72 shrink-0 border-r border-neutral-200 dark:border-neutral-800 bg-white/60 dark:bg-neutral-950/60 backdrop-blur-sm p-6 overflow-y-auto h-[calc(100vh-3.5rem)] sticky top-14">
+  <div class="mb-6">
+    <div class="mark-row mb-1.5">
+      <span class="mark-dot"></span>
+      <span class="mark-label">Progress Kamu</span>
+    </div>
+    <p class="text-xs text-neutral-500 dark:text-neutral-400 ml-[16px]">Tersimpan di browser kamu</p>
+  </div>
+
+  <ProgressTracker client:load weeks={weeks} currentWeek={currentWeek} />
+</aside>

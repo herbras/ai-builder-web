@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler",
+  "name": "ai-builder-web",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2026-02-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "account_id": "5ef3e6eeabdd034ed336ef15dcfe8031",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": false
+  },
+  // KV: stores aku.md drafts keyed by user email. The frontend falls back to
+  // localStorage when this binding is absent (dev without --remote, etc).
+  "kv_namespaces": [
+    {
+      "binding": "AKU_KV",
+      "id": "6bb825120f77446db70bd42a03e0ea60"
+    }
+  ],
+  // Workers AI: powers the /api/aku/followup deepening question.
+  // Default model is GLM-4.7-Flash (see src/pages/api/aku/followup.ts).
+  // Free tier: 10k neurons/day across all models — ~2.2k follow-up calls/day.
+  "ai": {
+    "binding": "AI"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

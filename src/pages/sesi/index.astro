@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from '../../components/layout/LearnShell.astro';
+import AtmosphericHero from '../../components/layout/AtmosphericHero.astro';
+import CurriculumRoadmap from '../../components/lxp/CurriculumRoadmap.tsx';
+import { getCollection } from 'astro:content';
+
+// Aura asset: futuristic ring-shaped city — "agentic systems / emergent structure"
+const HERO_IMAGE = 'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5ee0a38a-b5d3-4531-8793-98beed4af162_800w.jpg';
+
+const all = await getCollection('sesi');
+const sesiList = all
+  .map((e) => ({
+    sesi: e.data.sesi,
+    title: e.data.title,
+    bagian: e.data.bagian,
+    summary: e.data.summary,
+    hasSlides: e.data.hasSlides,
+    isNew: e.data.isNew,
+    required: e.data.required,
+    slug: e.id.replace(/\.mdx?$/, ''),
+    image: e.data.heroImage ?? `/lessons/sesi/${e.id.replace(/\.mdx?$/, '')}.svg`,
+  }))
+  .sort((a, b) => a.sesi - b.sesi);
+
+const bagianMeta: Record<string, { label: string; range: string }> = {
+  fondasi: { label: 'Fondasi: Apa Itu Agent?', range: 'Sesi 00–05' },
+  'cara-kerja': { label: 'Cara Kerja Efektif dengan Agent', range: 'Sesi 06–11' },
+  tools: { label: 'Tools dan Best Practice', range: 'Sesi 12–15' },
+  arsitektur: { label: 'Arsitektur dan Strategi', range: 'Sesi 16–21' },
+};
+
+const bagianOrder: Array<keyof typeof bagianMeta> = ['fondasi', 'cara-kerja', 'tools', 'arsitektur'];
+const bagianArr = bagianOrder.map((k) => ({ key: k, ...bagianMeta[k], image: `/sesi/modul/${k}.svg` }));
+---
+
+<BaseLayout title="Course: Pengenalan Agentic AI — Bareng Ibrahim" preloadImage={HERO_IMAGE}>
+  <LearnShell>
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <AtmosphericHero src={HERO_IMAGE} />
+    <div class="relative mx-auto max-w-5xl px-4 py-16 lg:px-8 lg:py-24">
+    <!-- Hero -->
+    <div class="mb-14 animate-fade-in-up">
+      <div class="mark-row mb-3">
+        <span class="mark-dot"></span>
+        <span class="mark-label">Course</span>
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.02] mb-4">
+        Pengenalan Agentic AI.
+      </h1>
+      <p class="text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl">
+        {sesiList.length} sesi dari teori sampai studi kasus. Building blocks, cara kerja, tools, arsitektur.
+      </p>
+    </div>
+
+    <!-- Sesi by bagian — interactive curriculum roadmap (LXP) -->
+    <CurriculumRoadmap client:visible sesiList={sesiList} bagian={bagianArr} />
+
+    <div class="mt-16 pt-10 border-t border-neutral-200 dark:border-neutral-800 text-center">
+      <a href="/" class="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors uppercase tracking-[0.3em]">
+        ← Dashboard
+      </a>
+    </div>
+  </main>
+  </LearnShell>
+</BaseLayout>

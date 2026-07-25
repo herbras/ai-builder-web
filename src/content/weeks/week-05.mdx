@@ -1,0 +1,70 @@
+---
+week: 5
+title: "CRUD Mastery — Fondasi Semua Aplikasi"
+phase: "build"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import CRUDFlow from '../../components/motion/CRUDFlow';
+
+![CRUD: create, read, update, delete — fondasi semua app.](/lessons/week/week-05.svg)
+
+
+## Objectives
+
+- Master Create, Read, Update, Delete — semua app di dunia cuma ini 4 operasi
+- Full CRUD operations + clean UI
+- File upload, search, filter, pagination
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Semua app = Create, Read, Update, Delete", format: "Artikel", duration: "10 min" },
+  { title: "Data modeling — relasi antar data", format: "Artikel", duration: "15 min" },
+  { title: "Rabbit Holes — identifikasi bom waktu sebelum build", format: "Artikel", duration: "10 min" },
+  { title: "No-Gos — eksplisit apa yang OUT OF SCOPE", format: "Artikel", duration: "10 min" },
+]} />
+
+## Konsep: CRUD — 4 Operasi Dasar
+
+<CRUDFlow client:visible />
+
+Semua aplikasi di dunia — Instagram, Tokopedia, Notion, apapun — pada dasarnya cuma 4 operasi:
+
+- **Create** — Bikin data baru. Upload foto, tulis post, tambah produk.
+- **Read** — Baca/tampilkan data. Feed, dashboard, halaman detail.
+- **Update** — Ubah data yang sudah ada. Edit profil, update harga, ganti status.
+- **Delete** — Hapus data. (Soft delete lebih aman — tandai "deleted", jangan hapus beneran!)
+
+> Kalau kamu master CRUD, kamu bisa build data management system apapun.
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "Build sistem manajemen konten/produk utama" },
+  { time: "15-35 min", activity: "Full CRUD + clean UI" },
+  { time: "35-50 min", activity: "File upload ke Cloudflare R2 / Supabase Storage" },
+  { time: "50-70 min", activity: "Search, filter, pagination" },
+  { time: "70-90 min", activity: "Soft delete vs hard delete — praktik terbaik" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Buka app project kamu. List semua CRUD operations yang dibutuhin user. Mana yang paling krusial?" weekId={5} questionId={1} />
+
+<GuidedQuestion client:load prompt="Rabbit Holes — apa 1 fitur di project kamu yang kelihatannya simpel tapi bisa jadi lubang waktu?" weekId={5} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={5} items={[
+  "MVP Stage 2: CRUD lengkap — bisa build data management apapun",
+  "Semua Delete operation pakai soft delete",
+  "Product docs — update Obsidian: CRUD apa aja, flow user dari create sampai delete",
+]} />
+
+**Output:** CRUD operations lengkap. Kamu bisa build data management apapun dari sini.

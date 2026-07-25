@@ -1,0 +1,81 @@
+---
+week: 11
+title: "Demo Day & The Builder's Path"
+phase: "launch"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+
+![Demo day — jalan sang builder ke depan.](/lessons/week/week-11.svg)
+
+
+## Objectives
+
+- Celebrate journey dari W1 sampai W11
+- Present impact & traction
+- Plan next steps (iterate, scale, or pivot)
+- Portfolio/revenue validation complete
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Storytelling — Problem → Solution → Traction → Vision", format: "Artikel", duration: "20 min" },
+  { title: "V1 = starting line, bukan finish line", format: "Artikel", duration: "15 min" },
+  { title: "Content marketing — ceritakan building journey kamu", format: "Artikel", duration: "25 min" },
+]} />
+
+## Konsep: Storytelling untuk Demo
+
+Demo Day bukan tentang fitur. Demo Day tentang **cerita**:
+
+1. **Masalah** — Apa yang menyakitkan? (River Crossing: sisi sini)
+2. **Solusi** — Apa yang kamu build? (Jembatan)
+3. **Traction** — Siapa yang sudah pakai? Apa hasilnya?
+4. **Visi** — Ke mana selanjutnya?
+
+> 5 menit. Itu semua waktu yang kamu punya. Buat setiap detik berharga.
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "Final polish dari user feedback" },
+  { time: "15-30 min", activity: "Demo preparation — 5 min presentation" },
+  { time: "30-75 min", activity: "Demo Day — presentasi ke cohort + judges" },
+  { time: "75-90 min", activity: "Peer review + celebration + next steps planning" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Tulis 1 post tentang building journey kamu (LinkedIn, Twitter, komunitas). Bukan fitur app — tapi proses dan insight." weekId={11} questionId={1} />
+
+<GuidedQuestion client:load prompt="Baca ulang semua insight mingguan W1-W10. Apa pola yang kamu lihat? Apa yang paling mengejutkan?" weekId={11} questionId={2} />
+
+## Post-work
+
+### Jalur Portofolio
+<Checklist client:load weekId={11} items={[
+  "App live + case study + demo video",
+  "LinkedIn post tentang building journey",
+  "Full product documentation (Obsidian)",
+]} />
+
+### Jalur Revenue
+<Checklist client:load weekId={11} items={[
+  "App live + paying users",
+  "Revenue data + growth plan",
+  "Full product documentation (Obsidian)",
+]} />
+
+### Keduanya
+<Checklist client:load weekId={11} items={[
+  "Product docs lengkap — dari framing W1 sampai launch W11",
+  "Reflection: apa yang paling mengejutkan? Pelajaran apa?",
+  "Next steps: iterate, scale, onboard co-founder, atau pivot",
+]} />
+
+**Output:** Full-stack app live + users + traction + portfolio proof. Comprehensive documentation. Clear next steps.

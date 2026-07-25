@@ -1,0 +1,15 @@
+---
+import AppSidebar from './AppSidebar.tsx';
+import { LEARN_NAV } from '../../lib/learn-nav';
+
+// The learning app-shell: persistent left sidebar (no top navbar) + a
+// content area offset to clear it. Drop this around any learner page's
+// content. Identity is resolved client-side by AppSidebar via /api/me, so
+// this works on both gated and public pages.
+const currentPath = Astro.url.pathname;
+---
+
+<AppSidebar client:load transition:persist="learn-sidebar" groups={LEARN_NAV} currentPath={currentPath} />
+<div class="min-h-screen bg-neutral-50 dark:bg-neutral-950 lg:pl-72">
+  <slot />
+</div>

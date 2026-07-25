@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesi 12: Mengapa Scripting Itu Penting — AI Builder bareng Ibrahim</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes typeCursor {
+      0%, 100% { border-right-color: var(--secondary); }
+      50% { border-right-color: transparent; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes terminalBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    @keyframes progressFill {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.15; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes slideRight {
+      from { transform: translateX(-8px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes barGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-active .anim-fade { animation: fadeIn 0.6s ease-out both; }
+    .slide-active .anim-fade-d1 { animation: fadeIn 0.6s 0.15s ease-out both; }
+    .slide-active .anim-fade-d2 { animation: fadeIn 0.6s 0.3s ease-out both; }
+    .slide-active .anim-fade-d3 { animation: fadeIn 0.6s 0.45s ease-out both; }
+    .slide-active .anim-left { animation: fadeInLeft 0.6s ease-out both; }
+    .slide-active .anim-right { animation: fadeInRight 0.6s 0.2s ease-out both; }
+    .slide-active .anim-scale { animation: scaleIn 0.5s ease-out both; }
+  /* Fullscreen mode */
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 12: Mengapa Scripting Itu Penting</span>
+    <span id="slideCounter" style="font-size:11px;font-weight:500;color:var(--text-muted);">1 / 8</span>
+  </div>
+
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <!-- Terminal icon in top area -->
+            <svg width="120" height="80" viewBox="0 0 120 80" style="position:absolute;right:160px;top:50px;opacity:0.15;">
+              <rect x="0" y="0" width="120" height="80" rx="6" fill="none" stroke="#fff" stroke-width="1.5"/>
+              <rect x="0" y="0" width="120" height="16" rx="6" fill="#fff" opacity="0.1"/>
+              <text x="10" y="36" font-family="monospace" font-size="10" fill="#fff" opacity="0.6">$ run script.py</text>
+              <text x="10" y="52" font-family="monospace" font-size="10" fill="#00EDAD" opacity="0.5">Done: 47 files</text>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 08</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;">SESI 12 DARI 15</span>
+            <h1 style="font-family:var(--font-primary);font-size:40px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:75%;">Mengapa Scripting Itu Penting</h1>
+            <div style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;">Batch operation vs command satu per satu</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: The Problem (single command animation) -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:50% 50%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#9F1239;margin-bottom:14px;display:block;">PROBLEM</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Prompt Saja Tidak Cukup</h2>
+            <div style="width:40px;height:2px;background:#9F1239;margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Tanpa scripting, AI harus:</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:#9F1239;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:0.8;">1</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Ketik command satu per satu</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:#9F1239;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:0.8;">2</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Tunggu output</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:#9F1239;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:0.8;">3</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Ketik command berikutnya</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:#9F1239;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:0.8;">4</span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Repeat... lambat, mahal, rentan error</span>
+              </div>
+            </div>
+          </div>
+          <div style="padding:32px 56px 32px 24px;display:flex;align-items:center;justify-content:center;">
+            <!-- Terminal showing sequential commands (slow) -->
+            <svg width="340" height="320" viewBox="0 0 300 280">
+              <!-- Terminal window -->
+              <rect x="0" y="0" width="300" height="280" rx="8" fill="var(--text)" stroke="var(--text-mid)" stroke-width="0.5"/>
+              <!-- Title bar -->
+              <rect x="0" y="0" width="300" height="24" rx="8" fill="var(--text)" opacity="0.9"/>
+              <rect x="0" y="16" width="300" height="8" fill="var(--text)" opacity="0.9"/>
+              <text x="150" y="15" text-anchor="middle" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">Terminal</text>
+              <!-- Sequential commands -->
+              <text x="12" y="50" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.6">$</text>
+              <text x="24" y="50" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.7)">gh pr list --state open</text>
+              <text x="12" y="68" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">...waiting...</text>
+              <text x="12" y="90" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.6">$</text>
+              <text x="24" y="90" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.7)">gh pr checks 42</text>
+              <text x="12" y="108" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">...waiting...</text>
+              <text x="12" y="130" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.6">$</text>
+              <text x="24" y="130" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.7)">gh pr checks 43</text>
+              <text x="12" y="148" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">...waiting...</text>
+              <text x="12" y="170" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.6">$</text>
+              <text x="24" y="170" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.7)">gh pr checks 44</text>
+              <text x="12" y="188" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">...waiting...</text>
+              <text x="12" y="210" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.6">$</text>
+              <text x="24" y="210" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.7)">echo "making summary..."</text>
+              <!-- Blinking cursor -->
+              <rect x="12" y="228" width="8" height="14" fill="var(--secondary)" opacity="0.6" style="animation:terminalBlink 1s ease-in-out infinite;"/>
+              <!-- Cost indicator -->
+              <g>
+                <rect x="200" y="240" width="90" height="28" rx="4" fill="#9F1239" opacity="0.15"/>
+                <text x="245" y="258" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="#9F1239">5x token cost</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: The Solution (batch script) -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:50% 50%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--secondary);margin-bottom:14px;display:block;">SOLUSI</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Script = Batch Operation</h2>
+            <div style="width:40px;height:2px;background:var(--secondary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Minta agent <strong>tulis script yang mengerjakan semuanya sekaligus</strong>.</p>
+            <div style="background:#ECFDF5;border-radius:8px;padding:16px 20px;border-left:3px solid var(--secondary);">
+              <p style="font-family:var(--font-primary);font-size:13px;font-weight:500;line-height:1.6;color:var(--text-mid);font-style:italic;">"Tulis script Python untuk rename semua .jpeg jadi .jpg dan jalankan"</p>
+              <p style="font-family:var(--font-primary);font-size:11px;font-weight:400;color:var(--text-muted);margin-top:6px;">Lebih murah dan cepat daripada rename satu per satu</p>
+            </div>
+          </div>
+          <div style="padding:32px 56px 32px 24px;display:flex;align-items:center;justify-content:center;">
+            <!-- Terminal showing script execution -->
+            <svg width="340" height="300" viewBox="0 0 300 260">
+              <!-- Terminal window -->
+              <rect x="0" y="0" width="300" height="260" rx="8" fill="var(--text)" stroke="var(--text-mid)" stroke-width="0.5"/>
+              <rect x="0" y="0" width="300" height="24" rx="8" fill="var(--text)" opacity="0.9"/>
+              <rect x="0" y="16" width="300" height="8" fill="var(--text)" opacity="0.9"/>
+              <text x="150" y="15" text-anchor="middle" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.3)">Terminal</text>
+              <!-- Single script command -->
+              <text x="12" y="50" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.8">$</text>
+              <text x="24" y="50" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.9)">python review_prs.py</text>
+              <!-- Progress output -->
+              <text x="12" y="76" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.7">Fetching open PRs...</text>
+              <text x="12" y="94" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.7">Checking CI for 12 PRs...</text>
+              <!-- Progress bar -->
+              <rect x="12" y="106" width="200" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+              <rect x="12" y="106" width="200" height="6" rx="3" fill="var(--secondary)" opacity="0.6" style="animation:progressFill 3s ease-out forwards;"/>
+              <text x="12" y="130" font-family="monospace" font-size="10" fill="var(--secondary)" opacity="0.7">Generating summary...</text>
+              <text x="12" y="152" font-family="monospace" font-size="10" fill="var(--secondary)">Done! 3 PRs with failed CI:</text>
+              <text x="12" y="170" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.6)">  #42 - auth-fix (lint)</text>
+              <text x="12" y="186" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.6)">  #45 - api-v2 (test)</text>
+              <text x="12" y="202" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.6)">  #48 - db-migrate (build)</text>
+              <text x="12" y="224" font-family="monospace" font-size="10" fill="rgba(255,255,255,0.4)">Report saved: pr-review.md</text>
+              <!-- Cost indicator -->
+              <g>
+                <rect x="200" y="224" width="90" height="28" rx="4" fill="var(--secondary)" opacity="0.15"/>
+                <text x="245" y="242" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--secondary)">1x token cost</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Comparison Table -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 08</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">PERBANDINGAN</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Tanpa Script vs Dengan Script</h2>
+          </div>
+          <!-- Table -->
+          <div style="flex:1;display:flex;flex-direction:column;gap:0;background:var(--surface);border-radius:8px;overflow:hidden;border:1px solid var(--rule);">
+            <!-- Header row -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;background:var(--text);padding:14px 20px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:rgba(255,255,255,0.6);">Aspek</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:#FF8A80;">Tanpa Script</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--secondary);">Dengan Script</span>
+            </div>
+            <!-- Row 1 -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:center;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Token Cost</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="none" stroke="#9F1239" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Tinggi -- setiap command = request baru</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" fill="none" stroke="var(--secondary)" stroke-width="1.5"/><polyline points="22 4 12 14.01 9 11.01" fill="none" stroke="var(--secondary)" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Rendah -- satu script, satu execution</span>
+              </div>
+            </div>
+            <!-- Row 2 -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:center;background:var(--bg);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Speed</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#9F1239" stroke-width="1.5"/><polyline points="12 6 12 12 16 14" fill="none" stroke="#9F1239" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Lambat -- sequential, satu per satu</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="none" stroke="var(--secondary)" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Cepat -- batch, paralel</span>
+              </div>
+            </div>
+            <!-- Row 3 -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:center;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Reliability</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#9F1239" stroke-width="1.5"/><line x1="15" y1="9" x2="9" y2="15" stroke="#9F1239" stroke-width="1.5"/><line x1="9" y1="9" x2="15" y2="15" stroke="#9F1239" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Rentan -- agent bisa lupa langkah</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="var(--secondary)" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Solid -- semua langkah ada di script</span>
+              </div>
+            </div>
+            <!-- Row 4 -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;padding:14px 20px;border-bottom:1px solid var(--rule);align-items:center;background:var(--bg);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Reusability</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="none" stroke="#9F1239" stroke-width="1.5"/><line x1="15" y1="9" x2="9" y2="15" stroke="#9F1239" stroke-width="1.5"/><line x1="9" y1="9" x2="15" y2="15" stroke="#9F1239" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Tidak ada -- prompt hilang</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" fill="none" stroke="var(--secondary)" stroke-width="1.5"/><polyline points="22 4 12 14.01 9 11.01" fill="none" stroke="var(--secondary)" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Ada -- disimpan jadi skill</span>
+              </div>
+            </div>
+            <!-- Row 5 -->
+            <div style="display:grid;grid-template-columns:140px 1fr 1fr;padding:14px 20px;align-items:center;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Debugging</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><circle cx="11" cy="11" r="8" fill="none" stroke="#9F1239" stroke-width="1.5"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke="#9F1239" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Sulit -- trace percakapan</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><polyline points="16 18 22 12 16 6" fill="none" stroke="var(--secondary)" stroke-width="1.5"/><polyline points="8 6 2 12 8 18" fill="none" stroke="var(--secondary)" stroke-width="1.5"/></svg>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Mudah -- baca script, jalankan ulang</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: 5 Best Practices -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 08</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">BEST PRACTICES</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">5 Tips dari Hermes Agent</h2>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center;">
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Spesifik</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">"Fix TypeError di api/handlers.py line 47" lebih baik dari "fix the code"</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Beri konteks di awal</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Front-load detail: file paths, error messages, expected behavior</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Pakai context file</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Simpan instruksi berulang di CLAUDE.md / AGENTS.md</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Biarkan agent pakai tools-nya</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Jangan micro-manage -- biarkan agent explore dan iterate</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:14px 16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Buat skill untuk task berulang</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Task 5+ langkah yang akan diulang? Jadikan skill</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Visual comparison - Single vs Batch -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 08</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">VISUAL</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Sequential vs Batch</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+            <!-- Left: Sequential (slow) -->
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-top:3px solid #9F1239;display:flex;flex-direction:column;">
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:700;color:#9F1239;margin-bottom:16px;">Sequential (tanpa script)</span>
+              <svg width="100%" height="240" viewBox="0 0 360 240">
+                <!-- Timeline line -->
+                <line x1="30" y1="30" x2="30" y2="220" stroke="var(--rule)" stroke-width="2"/>
+                <!-- Step boxes (sequential, one at a time) -->
+                <g>
+                  <rect x="50" y="16" width="120" height="28" rx="4" fill="#9F1239" opacity="0.1" stroke="#9F1239" stroke-width="1"/>
+                  <text x="110" y="34" text-anchor="middle" font-family="monospace" font-size="10" fill="#9F1239">cmd 1 ...</text>
+                  <circle cx="30" cy="30" r="5" fill="#9F1239" opacity="0.5"/>
+                </g>
+                <g>
+                  <rect x="50" y="56" width="14" height="18" rx="3" fill="var(--rule)"/>
+                  <text x="57" y="69" text-anchor="middle" font-family="var(--font-primary)" font-size="7" fill="var(--text-muted)">...</text>
+                </g>
+                <g>
+                  <rect x="50" y="82" width="100" height="28" rx="4" fill="#9F1239" opacity="0.1" stroke="#9F1239" stroke-width="1"/>
+                  <text x="100" y="100" text-anchor="middle" font-family="monospace" font-size="10" fill="#9F1239">cmd 2 ...</text>
+                  <circle cx="30" cy="96" r="5" fill="#9F1239" opacity="0.5"/>
+                </g>
+                <g>
+                  <rect x="50" y="122" width="14" height="18" rx="3" fill="var(--rule)"/>
+                  <text x="57" y="135" text-anchor="middle" font-family="var(--font-primary)" font-size="7" fill="var(--text-muted)">...</text>
+                </g>
+                <g>
+                  <rect x="50" y="148" width="140" height="28" rx="4" fill="#9F1239" opacity="0.1" stroke="#9F1239" stroke-width="1"/>
+                  <text x="120" y="166" text-anchor="middle" font-family="monospace" font-size="10" fill="#9F1239">cmd 3 ...</text>
+                  <circle cx="30" cy="162" r="5" fill="#9F1239" opacity="0.5"/>
+                </g>
+                <g>
+                  <rect x="50" y="188" width="14" height="18" rx="3" fill="var(--rule)"/>
+                  <text x="57" y="201" text-anchor="middle" font-family="var(--font-primary)" font-size="7" fill="var(--text-muted)">...</text>
+                </g>
+                <!-- Time indicator -->
+                <text x="260" y="130" font-family="var(--font-primary)" font-size="22" font-weight="700" fill="#9F1239" opacity="0.4">SLOW</text>
+              </svg>
+            </div>
+            <!-- Right: Batch (fast) -->
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-top:3px solid var(--secondary);display:flex;flex-direction:column;">
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:700;color:#047857;margin-bottom:16px;">Batch (dengan script)</span>
+              <svg width="100%" height="240" viewBox="0 0 360 240">
+                <!-- Single execution block -->
+                <rect x="30" y="20" width="200" height="140" rx="8" fill="var(--secondary)" opacity="0.08" stroke="var(--secondary)" stroke-width="1.5"/>
+                <!-- Script file icon -->
+                <rect x="50" y="36" width="50" height="60" rx="4" fill="var(--secondary)" opacity="0.15" stroke="var(--secondary)" stroke-width="1"/>
+                <line x1="58" y1="50" x2="88" y2="50" stroke="var(--secondary)" stroke-width="1" opacity="0.5"/>
+                <line x1="58" y1="60" x2="92" y2="60" stroke="var(--secondary)" stroke-width="1" opacity="0.4"/>
+                <line x1="58" y1="70" x2="85" y2="70" stroke="var(--secondary)" stroke-width="1" opacity="0.3"/>
+                <line x1="58" y1="80" x2="90" y2="80" stroke="var(--secondary)" stroke-width="1" opacity="0.4"/>
+                <text x="75" y="30" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--secondary)">script.py</text>
+                <!-- Arrow to output -->
+                <line x1="110" y1="66" x2="140" y2="66" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round"/>
+                <polygon points="138,60 148,66 138,72" fill="var(--secondary)"/>
+                <!-- Parallel execution bars -->
+                <g style="transform-origin:155px 190px;">
+                  <rect x="155" y="36" width="60" height="16" rx="3" fill="var(--secondary)" opacity="0.3" style="animation:slideRight 0.5s ease-out both;"/>
+                  <rect x="155" y="58" width="60" height="16" rx="3" fill="var(--secondary)" opacity="0.3" style="animation:slideRight 0.5s ease-out 0.1s both;"/>
+                  <rect x="155" y="80" width="60" height="16" rx="3" fill="var(--secondary)" opacity="0.3" style="animation:slideRight 0.5s ease-out 0.2s both;"/>
+                </g>
+                <!-- Checkmark result -->
+                <circle cx="130" cy="190" r="24" fill="var(--secondary)" opacity="0.12" stroke="var(--secondary)" stroke-width="1.5"/>
+                <polyline points="118,190 127,200 145,180" fill="none" stroke="var(--secondary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="130" y="228" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--secondary)">Done!</text>
+                <!-- Time indicator -->
+                <text x="260" y="130" font-family="var(--font-primary)" font-size="22" font-weight="700" fill="var(--secondary)" opacity="0.4">FAST</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: Founderplus Context -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:55% 45%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">07 / 08</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">KONTEKS FOUNDERPLUS</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Scripting di Vault Kita</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:20px;border-radius:1px;"></div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--accent-wash);border-radius:8px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </span>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">program.md</span>
+                  <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">Script konseptual untuk ratchet loop (5-step)</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--accent-wash);border-radius:8px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Skill files</span>
+                  <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">Setiap /slash-command punya SKILL.md yang menginstruksikan agent</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--accent-wash);border-radius:8px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;flex-shrink:0;margin-top:2px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;">Hooks</span>
+                  <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);">Script otomatis saat event tertentu (RTK hook untuk token optimization)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:48px 56px 48px 24px;display:flex;align-items:center;justify-content:center;">
+            <!-- Gears/Process illustration representing automation -->
+            <svg width="260" height="280" viewBox="0 0 220 240">
+              <!-- Large gear -->
+              <g style="animation:gearSpin 8s linear infinite;transform-origin:80px 100px;">
+                <circle cx="80" cy="100" r="40" fill="none" stroke="var(--primary)" stroke-width="1.5"/>
+                <circle cx="80" cy="100" r="16" fill="var(--primary)" opacity="0.1"/>
+                <g stroke="var(--primary)" stroke-width="2">
+                  <line x1="80" y1="56" x2="80" y2="66"/>
+                  <line x1="80" y1="134" x2="80" y2="144"/>
+                  <line x1="36" y1="100" x2="46" y2="100"/>
+                  <line x1="114" y1="100" x2="124" y2="100"/>
+                  <line x1="52" y1="72" x2="58" y2="78"/>
+                  <line x1="102" y1="122" x2="108" y2="128"/>
+                  <line x1="108" y1="72" x2="102" y2="78"/>
+                  <line x1="58" y1="122" x2="52" y2="128"/>
+                </g>
+              </g>
+              <!-- Small gear -->
+              <g style="animation:gearSpin 5s linear infinite reverse;transform-origin:148px 68px;">
+                <circle cx="148" cy="68" r="26" fill="none" stroke="var(--secondary)" stroke-width="1.5"/>
+                <circle cx="148" cy="68" r="10" fill="var(--secondary)" opacity="0.1"/>
+                <g stroke="var(--secondary)" stroke-width="1.5">
+                  <line x1="148" y1="38" x2="148" y2="46"/>
+                  <line x1="148" y1="90" x2="148" y2="98"/>
+                  <line x1="118" y1="68" x2="126" y2="68"/>
+                  <line x1="170" y1="68" x2="178" y2="68"/>
+                </g>
+              </g>
+              <!-- File stack -->
+              <rect x="130" y="140" width="70" height="50" rx="4" fill="var(--surface)" stroke="var(--primary)" stroke-width="1" opacity="0.6"/>
+              <rect x="135" y="135" width="70" height="50" rx="4" fill="var(--surface)" stroke="var(--primary)" stroke-width="1" opacity="0.8"/>
+              <rect x="140" y="130" width="70" height="50" rx="4" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+              <line x1="150" y1="145" x2="200" y2="145" stroke="var(--primary)" stroke-width="1" opacity="0.3"/>
+              <line x1="150" y1="155" x2="195" y2="155" stroke="var(--primary)" stroke-width="1" opacity="0.3"/>
+              <line x1="150" y1="165" x2="185" y2="165" stroke="var(--primary)" stroke-width="1" opacity="0.3"/>
+              <!-- Arrow connecting gear to files -->
+              <path d="M115 120 Q130 130 140 140" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+              <!-- Labels -->
+              <text x="80" y="170" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--primary)">Automation</text>
+              <text x="175" y="200" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--primary)">Skills</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: Closing -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 80px;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">08 / 08</span>
+          <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);margin-bottom:28px;position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+          <h2 style="font-family:var(--font-primary);font-size:36px;font-weight:800;line-height:1.2;color:#F5F5F5;margin-bottom:12px;position:relative;z-index:1;">Takeaway</h2>
+          <p style="font-family:var(--font-primary);font-size:16px;font-weight:400;color:rgba(255,255,255,0.5);margin-bottom:32px;line-height:1.6;position:relative;z-index:1;max-width:560px;">Jangan suruh agent ketik command satu per satu. Minta dia tulis script, jalankan sekali, dan simpan sebagai skill untuk dipakai lagi.</p>
+          <span style="display:inline-block;font-family:var(--font-primary);font-size:14px;font-weight:600;color:#fff;background:var(--primary);padding:12px 36px;border-radius:8px;letter-spacing:0.02em;position:relative;z-index:1;">Sesi 13: RTK</span>
+          <span style="margin-top:24px;font-family:var(--font-primary);font-size:12px;font-weight:400;color:rgba(255,255,255,0.3);position:relative;z-index:1;">founderplus.id/academy</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&#8592; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &#8594;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 8;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : '#E5E5E5';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+      track.querySelectorAll(':scope > div').forEach((s, i) => {
+        s.classList.toggle('slide-active', i === current);
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+<button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">⛶ Fullscreen</button>
+<script>
+function toggleFS(){
+  document.body.classList.toggle("fullscreen-mode");
+  var c=document.body.querySelector("div:nth-child(2)");
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    c.style.transform="scale("+s+")";
+    document.getElementById("fsBtn").textContent="✕ Keluar";
+  }else{
+    c.style.transform="";
+    document.getElementById("fsBtn").textContent="⛶ Fullscreen";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+  if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+});
+window.addEventListener("resize",function(){
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+  }
+});
+</script>
+</body>
+</html>

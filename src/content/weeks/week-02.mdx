@@ -1,0 +1,73 @@
+---
+week: 2
+title: "Debugging & Problem-Solving Workshop"
+phase: "think"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import Quiz from '../../components/interactive/Quiz';
+
+![Debugging: mengurai kabel kusut jadi rapi.](/lessons/week/week-02.svg)
+
+
+## Objectives
+
+- Error message itu informasi, bukan musuh
+- Bisa baca error, pakai Chrome DevTools, nanya ke AI dengan efektif
+- Mengurangi ketergantungan ke mentor
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Error messages: kenapa itu MEMBANTU", format: "Artikel", duration: "15 min" },
+  { title: "Jenis error: syntax, runtime, logic", format: "Artikel", duration: "15 min" },
+  { title: "Chrome DevTools overview: Console, Network, Elements", format: "Video", duration: "20 min" },
+  { title: "Cara bertanya ke AI yang efektif saat stuck", format: "Artikel", duration: "10 min" },
+]} />
+
+## Konsep: Mental Model Debugging
+
+Error itu bukan kegagalan. Error itu **informasi**. Computer memberitahu kamu exactly what went wrong, di line berapa, kenapa.
+
+3 jenis error yang akan kamu temui:
+1. **Syntax Error** — typo, kurung ketinggalan. Paling mudah difix.
+2. **Runtime Error** — code jalan, tapi crash di tengah. Contoh: `Cannot read property of null`.
+3. **Logic Error** — code jalan tanpa error, tapi hasilnya salah. Paling tricky.
+
+<Quiz client:load question="Error `Cannot read property 'name' of null` artinya..." weekId={2} quizId={1} options={[
+  { text: "Variabel 'name' belum didefinisikan", correct: false },
+  { text: "Object yang kamu akses ternyata null/kosong", correct: true },
+  { text: "Browser tidak support property 'name'", correct: false },
+  { text: "File JavaScript tidak ter-load", correct: false },
+]} explanation="Error ini terjadi ketika kamu mencoba mengakses property dari sesuatu yang bernilai null. Artinya data yang kamu harapkan ada, ternyata kosong." />
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-10 min", activity: "Diskusi pre-work — pengalaman pertama sama error" },
+  { time: "10-30 min", activity: "Live demo — baca error messages, navigasi stack trace" },
+  { time: "30-50 min", activity: "Hands-on: 5 prepared error scenarios — peserta debug sendiri" },
+  { time: "50-65 min", activity: "Chrome DevTools deep dive — Console, Network, Elements" },
+  { time: "65-80 min", activity: "Workshop: Cara nanya ke AI yang bener pas stuck — prompt patterns" },
+  { time: "80-90 min", activity: "Wrap-up — mental model: error = info, bukan musuh" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Pikirin terakhir kali ketemu error (bukan coding). Apa reaksi pertama? Apa yang akhirnya kamu lakuin?" weekId={2} questionId={1} />
+
+<GuidedQuestion client:load prompt="Buka Chrome DevTools di website favorit (F12). Cek Console dan Network tab. Ada pesan apa?" weekId={2} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={2} items={[
+  "Debug 3 broken code snippets — tulis penjelasan error dan cara fix",
+  "Setup Chrome DevTools shortcut di browser",
+]} />
+
+**Output:** Peserta paham debugging mental model. Bisa baca error, pakai DevTools, nanya ke AI efektif.

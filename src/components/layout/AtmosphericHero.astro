@@ -1,0 +1,36 @@
+---
+/**
+ * AtmosphericHero — masked decorative image at the top of a page.
+ *
+ * Craft notes:
+ * - DOM owns layout: `pointer-events-none aria-hidden`. No-JS, no impact.
+ * - Dual-axis CSS mask (vertical 25-60% band ∩ horizontal 10-90% band) =
+ *   image fades on all four sides into a soft oval band, no hard rectangle.
+ * - Bottom gradient overlay merges into the page bg color (light + dark).
+ * - Caller controls thematic choice via `src`. Pick images with wide tonal
+ *   range so the mask has signal to fade against.
+ *
+ * Usage:
+ *   <AtmosphericHero src="..." />
+ *   Then wrap your page content in `relative` + `max-w-3xl` so it sits over.
+ */
+interface Props {
+  src: string;
+  /** Optional CSS height. Default 55vh. */
+  height?: string;
+}
+
+const { src, height = '55vh' } = Astro.props;
+---
+
+<div
+  class="absolute inset-x-0 top-0 pointer-events-none overflow-hidden"
+  style={`height: ${height};`}
+  aria-hidden="true"
+>
+  <div
+    class="absolute inset-0 bg-cover bg-center opacity-55 dark:opacity-40"
+    style={`background-image: url('${src}'); mask-image: linear-gradient(to bottom, transparent, black 25%, black 60%, transparent), linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 60%, transparent), linear-gradient(to right, transparent, black 10%, black 90%, transparent); mask-composite: intersect; -webkit-mask-composite: source-in;`}
+  ></div>
+  <div class="absolute inset-0 bg-gradient-to-b from-neutral-50/0 via-neutral-50/40 to-neutral-50 dark:from-neutral-950/0 dark:via-neutral-950/40 dark:to-neutral-950"></div>
+</div>

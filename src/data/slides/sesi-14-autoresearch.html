@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesi 14: Studi Kasus — Karpathy's AutoResearch</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes strokeDash {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes rotateGear {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes rotateGearReverse {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes loopArrow {
+      0% { stroke-dashoffset: 400; opacity: 0.3; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.3; }
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.5); }
+      60% { transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ratchetClick {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      50% { transform: rotate(0deg); }
+    }
+  /* Fullscreen mode */
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 14: Studi Kasus — Karpathy's AutoResearch</span>
+    <span id="slideCounter" style="font-size:11px;font-weight:500;color:var(--text-muted);">1 / 10</span>
+  </div>
+
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <!-- Animated gear -->
+            <svg width="100" height="100" viewBox="0 0 120 120" style="position:absolute;top:40%;right:140px;transform:translateY(-50%);opacity:0.1;">
+              <g style="transform-origin:50px 55px;animation:rotateGear 8s linear infinite;">
+                <circle cx="50" cy="55" r="24" fill="none" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="50" cy="55" r="10" fill="#fff" opacity="0.12"/>
+                <g stroke="#fff" stroke-width="1.5">
+                  <line x1="50" y1="28" x2="50" y2="34"/><line x1="50" y1="76" x2="50" y2="82"/>
+                  <line x1="23" y1="55" x2="29" y2="55"/><line x1="71" y1="55" x2="77" y2="55"/>
+                  <line x1="31" y1="36" x2="35" y2="40"/><line x1="65" y1="70" x2="69" y2="74"/>
+                  <line x1="69" y1="36" x2="65" y2="40"/><line x1="35" y1="70" x2="31" y2="74"/>
+                </g>
+              </g>
+              <g style="transform-origin:88px 35px;animation:rotateGearReverse 6s linear infinite;">
+                <circle cx="88" cy="35" r="16" fill="none" stroke="var(--secondary)" stroke-width="1.5" opacity="0.6"/>
+                <circle cx="88" cy="35" r="6" fill="var(--secondary)" opacity="0.08"/>
+              </g>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 10</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;animation:fadeIn 0.6s ease-out;">SESI 14 DARI 15</span>
+            <h1 style="font-family:var(--font-primary);font-size:38px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:80%;animation:fadeInUp 0.8s ease-out;">Studi Kasus — Karpathy's AutoResearch</h1>
+            <div style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;animation:fadeIn 1s ease-out 0.3s both;">Pengenalan Agentic AI &mdash; AI Builder bareng Ibrahim</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Who is Karpathy + Why this matters -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--accent-wash);display:flex;align-items:center;padding:0 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 10</span>
+          <div style="max-width:65%;position:relative;z-index:1;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">KENAPA INI PENTING</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Andrej Karpathy</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Mantan <strong>Director of AI di Tesla</strong>, co-founder <strong>OpenAI</strong>. Merilis AutoResearch — repo kecil (630 baris kode, 26.000+ stars) yang membuktikan AI agent bisa melakukan riset ML otonom semalaman.</p>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);">Repo ini merangkum <strong>semua konsep</strong> yang sudah kita pelajari: skill, workflow, agent, scripting, context file, feedback loop, dan ratchet.</p>
+            <div style="display:flex;gap:12px;margin-top:20px;">
+              <div style="display:flex;align-items:center;gap:6px;background:var(--surface);padding:6px 14px;border-radius:6px;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--primary)" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;color:var(--text);">26K+ Stars</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;background:var(--surface);padding:6px 14px;border-radius:6px;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--secondary)" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;color:var(--text);">630 Baris</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: 3-File Architecture -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:1fr 1fr;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 10</span>
+          <!-- Visual: 3-file diagram -->
+          <div style="background:var(--accent-wash);display:flex;align-items:center;justify-content:center;padding:40px;position:relative;">
+            <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.03;pointer-events:none;">
+              <defs><pattern id="grid14" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="var(--primary)"/></pattern></defs>
+              <rect width="100%" height="100%" fill="url(#grid14)"/>
+            </svg>
+            <svg width="340" height="400" viewBox="0 0 340 400" style="position:relative;z-index:1;">
+              <!-- program.md (Human) -->
+              <g style="animation:fadeInUp 0.6s ease-out 0.2s both;">
+                <rect x="20" y="30" width="130" height="100" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>
+                <rect x="20" y="30" width="130" height="28" rx="8" fill="var(--primary)" opacity="0.1"/>
+                <rect x="20" y="50" width="130" height="8" fill="var(--primary)" opacity="0.1" rx="0"/>
+                <text x="85" y="48" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--primary)">program.md</text>
+                <!-- Doc lines -->
+                <line x1="34" y1="72" x2="110" y2="72" stroke="var(--primary)" stroke-width="1" opacity="0.2"/>
+                <line x1="34" y1="84" x2="120" y2="84" stroke="var(--primary)" stroke-width="1" opacity="0.15"/>
+                <line x1="34" y1="96" x2="90" y2="96" stroke="var(--primary)" stroke-width="1" opacity="0.1"/>
+                <line x1="34" y1="108" x2="105" y2="108" stroke="var(--primary)" stroke-width="1" opacity="0.1"/>
+                <!-- Human badge -->
+                <rect x="40" y="135" width="90" height="22" rx="11" fill="var(--primary)" opacity="0.12"/>
+                <text x="85" y="150" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--primary)">MANUSIA edit</text>
+              </g>
+
+              <!-- train.py (Agent) -->
+              <g style="animation:fadeInUp 0.6s ease-out 0.4s both;">
+                <rect x="190" y="30" width="130" height="100" rx="8" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2"/>
+                <rect x="190" y="30" width="130" height="28" rx="8" fill="var(--secondary)" opacity="0.1"/>
+                <rect x="190" y="50" width="130" height="8" fill="var(--secondary)" opacity="0.1" rx="0"/>
+                <text x="255" y="48" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--secondary)">train.py</text>
+                <!-- Code lines -->
+                <line x1="204" y1="72" x2="260" y2="72" stroke="var(--secondary)" stroke-width="1" opacity="0.2"/>
+                <line x1="212" y1="84" x2="300" y2="84" stroke="var(--secondary)" stroke-width="1" opacity="0.15"/>
+                <line x1="212" y1="96" x2="280" y2="96" stroke="var(--secondary)" stroke-width="1" opacity="0.1"/>
+                <line x1="204" y1="108" x2="270" y2="108" stroke="var(--secondary)" stroke-width="1" opacity="0.1"/>
+                <!-- Agent badge -->
+                <rect x="210" y="135" width="90" height="22" rx="11" fill="var(--secondary)" opacity="0.12"/>
+                <text x="255" y="150" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--secondary)">AGENT edit</text>
+              </g>
+
+              <!-- eval.py (Locked) -->
+              <g style="animation:fadeInUp 0.6s ease-out 0.6s both;">
+                <rect x="105" y="200" width="130" height="100" rx="8" fill="var(--surface)" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="6 3"/>
+                <rect x="105" y="200" width="130" height="28" rx="8" fill="var(--text-muted)" opacity="0.08"/>
+                <rect x="105" y="220" width="130" height="8" fill="var(--text-muted)" opacity="0.08" rx="0"/>
+                <text x="170" y="218" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--text-muted)">eval.py</text>
+                <!-- Lock icon -->
+                <svg x="148" y="252" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.4">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <!-- Locked badge -->
+                <rect x="122" y="305" width="96" height="22" rx="11" fill="#9F1239" opacity="0.1"/>
+                <text x="170" y="320" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="#9F1239">TERKUNCI</text>
+              </g>
+
+              <!-- Arrows connecting -->
+              <line x1="85" y1="130" x2="140" y2="200" stroke="var(--primary)" stroke-width="1" opacity="0.3" stroke-dasharray="4"/>
+              <line x1="255" y1="130" x2="200" y2="200" stroke="var(--secondary)" stroke-width="1" opacity="0.3" stroke-dasharray="4"/>
+
+              <!-- Labels -->
+              <text x="170" y="380" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text-mid)">Hanya 3 file. Itu saja.</text>
+            </svg>
+          </div>
+          <!-- Text side -->
+          <div style="display:flex;flex-direction:column;justify-content:center;padding:48px 56px 48px 40px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;">ARSITEKTUR</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Tiga File — Itu Saja</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0;"></div>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">program.md</span>
+                  <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);"> — Instruksi riset dalam Markdown. Ditulis manusia.</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--secondary);margin-top:6px;flex-shrink:0;"></div>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">train.py</span>
+                  <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);"> — Kode training model. Diedit oleh agent.</span>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--text-muted);margin-top:6px;flex-shrink:0;"></div>
+                <div>
+                  <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">eval.py</span>
+                  <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);"> — Scoring function. TIDAK boleh diedit agent.</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:24px;padding:14px 18px;background:var(--accent-wash);border-radius:8px;border-left:3px solid var(--primary);">
+              <p style="font-family:var(--font-primary);font-size:12px;font-weight:500;color:var(--text-mid);line-height:1.5;">Manusia menulis instruksi, agent menulis kode. Ini persis pola <strong>Skill</strong> yang kita pelajari di awal course.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Ratchet Mechanism Flow -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 10</span>
+          <div style="margin-bottom:20px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:8px;display:block;">MEKANISME INTI</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Ratchet — Hanya Simpan yang Lebih Baik</h2>
+          </div>
+          <!-- Flow diagram -->
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <svg width="860" height="320" viewBox="0 0 860 320">
+              <!-- Step 1: Read program.md -->
+              <g style="animation:fadeInUp 0.5s ease-out 0.1s both;">
+                <rect x="10" y="120" width="120" height="60" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="70" y="146" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--primary)">1. Baca</text>
+                <text x="70" y="162" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="500" fill="var(--text-mid)">program.md</text>
+              </g>
+              <!-- Arrow -->
+              <line x1="130" y1="150" x2="160" y2="150" stroke="var(--primary)" stroke-width="1.5" opacity="0.4" marker-end="url(#arrowP)"/>
+
+              <!-- Step 2: Edit train.py -->
+              <g style="animation:fadeInUp 0.5s ease-out 0.2s both;">
+                <rect x="165" y="120" width="120" height="60" rx="8" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.5"/>
+                <text x="225" y="146" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--secondary)">2. Edit</text>
+                <text x="225" y="162" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="500" fill="var(--text-mid)">train.py</text>
+              </g>
+              <line x1="285" y1="150" x2="315" y2="150" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+
+              <!-- Step 3: Training -->
+              <g style="animation:fadeInUp 0.5s ease-out 0.3s both;">
+                <rect x="320" y="120" width="120" height="60" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="380" y="146" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--primary)">3. Training</text>
+                <text x="380" y="162" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="500" fill="var(--text-mid)">5 menit</text>
+              </g>
+              <line x1="440" y1="150" x2="470" y2="150" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+
+              <!-- Step 4: Eval -->
+              <g style="animation:fadeInUp 0.5s ease-out 0.4s both;">
+                <rect x="475" y="120" width="120" height="60" rx="8" fill="var(--surface)" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4"/>
+                <text x="535" y="146" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--text-muted)">4. Eval</text>
+                <text x="535" y="162" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="500" fill="var(--text-muted)">skor baru</text>
+              </g>
+              <line x1="595" y1="150" x2="625" y2="150" stroke="var(--primary)" stroke-width="1.5" opacity="0.4"/>
+
+              <!-- Step 5: Decision diamond -->
+              <g style="animation:bounceIn 0.6s ease-out 0.5s both;">
+                <polygon points="690,105 750,150 690,195 630,150" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="690" y="146" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--primary)">Lebih</text>
+                <text x="690" y="160" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--primary)">baik?</text>
+              </g>
+
+              <!-- Yes: commit -->
+              <line x1="750" y1="130" x2="800" y2="70" stroke="var(--secondary)" stroke-width="1.5"/>
+              <g style="animation:fadeInUp 0.5s ease-out 0.7s both;">
+                <rect x="780" y="40" width="70" height="48" rx="8" fill="var(--secondary)" opacity="0.12" stroke="var(--secondary)" stroke-width="1.5"/>
+                <text x="815" y="62" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="var(--secondary)">Commit</text>
+                <text x="815" y="78" text-anchor="middle" font-family="var(--font-primary)" font-size="14" fill="var(--secondary)">&#10003;</text>
+              </g>
+              <text x="768" y="96" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--secondary)">Ya</text>
+
+              <!-- No: revert -->
+              <line x1="750" y1="170" x2="800" y2="230" stroke="#9F1239" stroke-width="1.5"/>
+              <g style="animation:fadeInUp 0.5s ease-out 0.8s both;">
+                <rect x="780" y="218" width="70" height="48" rx="8" fill="#9F1239" opacity="0.08" stroke="#9F1239" stroke-width="1.5"/>
+                <text x="815" y="240" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="700" fill="#9F1239">Revert</text>
+                <text x="815" y="256" text-anchor="middle" font-family="var(--font-primary)" font-size="14" fill="#9F1239">&#10007;</text>
+              </g>
+              <text x="768" y="215" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="#9F1239">Tidak</text>
+
+              <!-- Loop back arrows -->
+              <path d="M815 88 C815 105 815 280 70 280 C30 280 20 240 20 200 L20 185" fill="none" stroke="var(--secondary)" stroke-width="1" opacity="0.3" stroke-dasharray="6 3"/>
+              <polygon points="16,190 24,190 20,180" fill="var(--secondary)" opacity="0.3"/>
+              <path d="M815 266 C815 290 815 300 70 300 C30 300 20 260 20 200" fill="none" stroke="#9F1239" stroke-width="1" opacity="0.2" stroke-dasharray="6 3"/>
+
+              <!-- Ratchet label -->
+              <text x="430" y="30" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--primary)" opacity="0.6">Skor hanya boleh naik, tidak boleh turun</text>
+
+              <!-- Arrow marker -->
+              <defs>
+                <marker id="arrowP" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <polygon points="0,0 8,4 0,8" fill="var(--primary)" opacity="0.4"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: Constraints as Design -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 10</span>
+          <div style="margin-bottom:28px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">CONSTRAINT = FITUR</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">4 Batasan yang Membuat Agent Efektif</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;align-content:center;">
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;border-top:3px solid var(--primary);animation:fadeInUp 0.5s ease-out 0.1s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">eval.py Terkunci</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Mencegah agent "curang" dengan mengubah cara scoring.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;border-top:3px solid var(--secondary);animation:fadeInUp 0.5s ease-out 0.2s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Training Maks 5 Menit</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Eksperimen cepat dan comparable satu sama lain.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;border-top:3px solid var(--primary);animation:fadeInUp 0.5s ease-out 0.3s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Tidak Boleh Install Package</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">Dependency terkontrol, tidak ada surprise.</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;background:var(--bg);border-radius:8px;border-top:3px solid var(--secondary);animation:fadeInUp 0.5s ease-out 0.4s both;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Simplicity Criterion</span>
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.5;">50 baris kode kusut tidak layak disimpan. Kualitas > kuantitas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Results -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 10</span>
+          <svg width="180" height="180" viewBox="0 0 180 180" style="position:absolute;bottom:-40px;right:-20px;opacity:0.04;">
+            <circle cx="90" cy="90" r="85" fill="var(--primary)"/>
+            <circle cx="140" cy="40" r="45" fill="var(--secondary)"/>
+          </svg>
+          <div style="margin-bottom:28px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">HASIL NYATA</span>
+            <h2 style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">700 Eksperimen, 2 Hari</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;">
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--primary);animation:fadeInUp 0.6s ease-out 0.1s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--primary);line-height:1;display:block;margin-bottom:8px;">700</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Eksperimen</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">Dalam 2 hari, tanpa istirahat</span>
+              <svg width="100%" height="30" viewBox="0 0 120 30" style="margin-top:12px;">
+                <polyline points="0,28 15,25 30,26 45,22 60,20 75,18 90,14 105,10 120,6" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+                <circle cx="120" cy="6" r="3" fill="var(--primary)" style="animation:pulseGlow 2s ease-in-out infinite;"/>
+              </svg>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--secondary);animation:fadeInUp 0.6s ease-out 0.3s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--secondary);line-height:1;display:block;margin-bottom:8px;">11%</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Speedup</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">Training 2.02 jam turun ke 1.80 jam</span>
+              <div style="margin-top:12px;width:100%;height:6px;background:var(--rule);border-radius:3px;">
+                <div style="width:89%;height:100%;background:var(--secondary);border-radius:3px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">1.80 jam</span>
+                <span style="font-family:var(--font-primary);font-size:10px;color:var(--text-muted);">2.02 jam</span>
+              </div>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:24px;border-left:3px solid var(--primary);animation:fadeInUp 0.6s ease-out 0.5s both;">
+              <span style="font-family:var(--font-primary);font-size:42px;font-weight:800;color:var(--primary);line-height:1;display:block;margin-bottom:8px;">20+</span>
+              <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Perbaikan Genuine</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:400;color:var(--text-muted);">Termasuk bug yang terlewat berbulan-bulan</span>
+              <div style="margin-top:12px;">
+                <span style="color:var(--primary);width:20px;height:20px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: 5 Lessons -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">07 / 10</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">PELAJARAN UTAMA</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">5 Insight dari AutoResearch</h2>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center;">
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);border-radius:8px;animation:slideRight 0.5s ease-out 0.1s both;">
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Manusia = Research Director</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">Kamu menulis arah, bukan kode</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);border-radius:8px;animation:slideRight 0.5s ease-out 0.2s both;">
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Markdown > Python</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">Artifact terpenting = instruksi (program.md), bukan kode training</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);border-radius:8px;animation:slideRight 0.5s ease-out 0.3s both;">
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Constraint = Fitur</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">Batasan yang tepat membuat agent lebih efektif, bukan terbatas</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);border-radius:8px;animation:slideRight 0.5s ease-out 0.4s both;">
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Ratchet = Safety Net</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">Eksperimen boleh gagal, tapi progress tidak boleh mundur</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--bg);border-radius:8px;animation:slideRight 0.5s ease-out 0.5s both;">
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--text);">Volume Beats Perfection</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">700 eksperimen cepat > 10 eksperimen sempurna</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 8: Koneksi ke Konsep Course -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:40px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">08 / 10</span>
+          <div style="margin-bottom:16px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:8px;display:block;">KONEKSI KE COURSE</span>
+            <h2 style="font-family:var(--font-primary);font-size:24px;font-weight:700;line-height:1.15;color:var(--text);">Semua Konsep dalam Satu Studi Kasus</h2>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+            <table style="width:100%;border-collapse:separate;border-spacing:0;font-family:var(--font-primary);">
+              <thead>
+                <tr>
+                  <th style="text-align:left;font-size:11px;font-weight:700;color:var(--surface);letter-spacing:0.06em;text-transform:uppercase;padding:8px 14px;background:var(--primary);border-radius:6px 0 0 0;">Konsep Course</th>
+                  <th style="text-align:left;font-size:11px;font-weight:700;color:var(--surface);letter-spacing:0.06em;text-transform:uppercase;padding:8px 14px;background:var(--primary);border-radius:0 6px 0 0;">Implementasi di AutoResearch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="animation:slideRight 0.4s ease-out 0.1s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Skill</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">program.md — instruksi riset dalam Markdown</td>
+                </tr>
+                <tr style="background:var(--bg);animation:slideRight 0.4s ease-out 0.15s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Workflow</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">Experiment loop 6 langkah yang berulang</td>
+                </tr>
+                <tr style="animation:slideRight 0.4s ease-out 0.2s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Agent</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">Coding agent (Claude/Codex) yang menjalankan loop</td>
+                </tr>
+                <tr style="background:var(--bg);animation:slideRight 0.4s ease-out 0.25s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Context file</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">program.md dibaca setiap siklus — agent selalu ingat aturan</td>
+                </tr>
+                <tr style="animation:slideRight 0.4s ease-out 0.3s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Scripting</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">train.py = script batch, bukan command satu per satu</td>
+                </tr>
+                <tr style="background:var(--bg);animation:slideRight 0.4s ease-out 0.35s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Feedback loop</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">Skor eval &rarr; agent belajar mana yang berhasil/gagal</td>
+                </tr>
+                <tr style="animation:slideRight 0.4s ease-out 0.4s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Ratchet</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">Git commit/revert berdasar skor — hanya simpan improvement</td>
+                </tr>
+                <tr style="background:var(--bg);animation:slideRight 0.4s ease-out 0.45s both;">
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;font-weight:600;color:var(--primary);">Jangan micro-manage</td>
+                  <td style="padding:7px 14px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--text-mid);">Manusia tulis tujuan, agent putuskan cara mencapainya</td>
+                </tr>
+                <tr style="animation:slideRight 0.4s ease-out 0.5s both;">
+                  <td style="padding:7px 14px;font-size:12px;font-weight:600;color:var(--primary);">Constraint</td>
+                  <td style="padding:7px 14px;font-size:12px;color:var(--text-mid);">eval.py terkunci, 5 menit budget, simplicity criterion</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:10px;padding:10px 16px;background:var(--accent-wash);border-radius:6px;border-left:3px solid var(--primary);">
+            <p style="font-family:var(--font-primary);font-size:11px;font-weight:500;color:var(--text-mid);line-height:1.5;">Researcher biasa: <strong>8-10 siklus per hari</strong>. AutoResearch: <strong>ratusan siklus semalaman</strong>.</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 9: Adaptasi di Founderplus -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;padding:44px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">09 / 10</span>
+          <div style="margin-bottom:24px;">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--secondary);margin-bottom:8px;display:block;">ADAPTASI</span>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">AutoResearch &rarr; Founderplus Vault</h2>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;">
+            <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;width:100%;max-width:820px;">
+              <!-- Header row -->
+              <div style="background:var(--primary);padding:12px 20px;border-radius:8px 0 0 0;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);letter-spacing:0.06em;text-transform:uppercase;">AutoResearch</span>
+              </div>
+              <div style="background:var(--text);display:flex;align-items:center;justify-content:center;">
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:700;color:var(--surface);">&rarr;</span>
+              </div>
+              <div style="background:var(--secondary);padding:12px 20px;border-radius:0 8px 0 0;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--text);letter-spacing:0.06em;text-transform:uppercase;">Founderplus Vault</span>
+              </div>
+              <!-- Row 1 -->
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.1s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary);">program.md</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">instruksi riset</span>
+              </div>
+              <div style="background:var(--surface);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.15s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--secondary);">program.md</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">instruksi ratchet loop</span>
+              </div>
+              <!-- Row 2 -->
+              <div style="padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.2s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary);">train.py</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">kode model (agent edit)</span>
+              </div>
+              <div style="background:var(--bg);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.25s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--secondary);">wiki/</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">knowledge base (agent maintain)</span>
+              </div>
+              <!-- Row 3 -->
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.3s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary);">eval.py</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">scoring function</span>
+              </div>
+              <div style="background:var(--surface);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.35s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--secondary);">evaluate.md</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);display:block;">10 kriteria wiki quality</span>
+              </div>
+              <!-- Row 4 -->
+              <div style="padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.4s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary);">val_bpb score</span>
+              </div>
+              <div style="background:var(--bg);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.45s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--secondary);">Wiki health score 0-100</span>
+              </div>
+              <!-- Row 5 -->
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.5s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--success);">Git commit jika lebih baik</span>
+              </div>
+              <div style="background:var(--surface);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);animation:slideRight 0.5s ease-out 0.55s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--success);">Git commit jika score naik</span>
+              </div>
+              <!-- Row 6 -->
+              <div style="padding:14px 20px;background:var(--bg);border-radius:0 0 0 8px;animation:slideRight 0.5s ease-out 0.6s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--danger);">Git revert jika lebih buruk</span>
+              </div>
+              <div style="background:var(--bg);display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+              <div style="padding:14px 20px;background:var(--bg);border-radius:0 0 8px 0;animation:slideRight 0.5s ease-out 0.65s both;">
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--danger);">Git revert jika score turun</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 10: Closing — Asymmetric quote layout -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:grid;grid-template-columns:55% 45%;align-items:center;padding:0;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">10 / 10</span>
+          <!-- Left: quote -->
+          <div style="padding:56px 40px 56px 64px;position:relative;z-index:1;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);display:block;margin-bottom:24px;">AI BUILDER BARENG IBRAHIM</span>
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="var(--primary)" opacity="0.3" style="margin-bottom:12px;"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+            <h2 style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.3;color:#F5F5F5;margin-bottom:16px;animation:fadeInUp 0.8s ease-out;">Manusia = research director, bukan researcher</h2>
+            <div style="width:50px;height:3px;background:var(--primary);border-radius:2px;opacity:0.5;margin-bottom:16px;"></div>
+            <p style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:rgba(255,255,255,0.4);line-height:1.6;">Tulis instruksi di program.md. Biarkan agent iterate 700 kali. Ratchet simpan yang lebih baik.</p>
+            <!-- Progress indicator -->
+            <div style="margin-top:28px;display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;gap:3px;">
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:var(--secondary);opacity:0.8;"></div>
+                <div style="width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);"></div>
+              </div>
+            </div>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:500;color:rgba(255,255,255,0.3);margin-top:6px;display:block;">14 / 15 sesi selesai</span>
+          </div>
+          <!-- Right: teaser -->
+          <div style="padding:56px 64px 56px 20px;position:relative;z-index:1;border-left:1px solid rgba(255,255,255,0.06);">
+            <span style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--secondary);display:block;margin-bottom:20px;">SESI TERAKHIR BERIKUTNYA!</span>
+            <h3 style="font-family:var(--font-primary);font-size:24px;font-weight:700;color:#F5F5F5;line-height:1.25;margin-bottom:12px;">Rangkuman & Langkah Selanjutnya</h3>
+            <p style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:rgba(255,255,255,0.45);line-height:1.6;margin-bottom:24px;">Seluruh 12 konsep inti dan 166+ design patterns dirangkum dalam satu sesi penutup.</p>
+            <span style="display:inline-block;font-family:var(--font-primary);font-size:14px;font-weight:600;color:#fff;background:var(--primary);padding:12px 28px;border-radius:8px;letter-spacing:0.02em;">Ratchet: Hanya Maju</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&#8592; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &#8594;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 10;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : '#E5E5E5';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+<button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">⛶ Fullscreen</button>
+<script>
+function toggleFS(){
+  document.body.classList.toggle("fullscreen-mode");
+  var c=document.body.querySelector("div:nth-child(2)");
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    c.style.transform="scale("+s+")";
+    document.getElementById("fsBtn").textContent="✕ Keluar";
+  }else{
+    c.style.transform="";
+    document.getElementById("fsBtn").textContent="⛶ Fullscreen";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+  if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+});
+window.addEventListener("resize",function(){
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+  }
+});
+</script>
+</body>
+</html>

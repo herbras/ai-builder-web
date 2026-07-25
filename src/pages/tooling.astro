@@ -1,0 +1,52 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolingSpecLibrary from '../components/interactive/ToolingSpecLibrary.tsx';
+---
+
+<BaseLayout
+  title="Tooling Gratis — Spec Video AI & Medsos"
+  description="Kumpulan spec siap pakai untuk membuat video AI dan konten media sosial. Pilih, salin, lalu ganti bagian yang dibutuhkan."
+>
+  <main class="min-h-screen overflow-hidden bg-neutral-950 text-neutral-100">
+    <header class="relative border-b border-white/[0.09]">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute -right-24 -top-32 size-[28rem] rounded-full bg-brand-400/[0.09] blur-[120px]"></div>
+        <div class="absolute -left-20 bottom-0 h-40 w-72 rounded-full bg-violet-400/[0.07] blur-[100px]"></div>
+      </div>
+
+      <nav class="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8" aria-label="Navigasi halaman tooling">
+        <a href="/" class="flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand-300/70">
+          <span class="flex size-9 items-center justify-center rounded-full bg-brand-300 text-sm font-bold text-neutral-950">BI</span>
+          <span class="text-sm font-semibold tracking-tight text-neutral-100">Bareng Ibrahim</span>
+        </a>
+        <div class="hidden items-center gap-6 text-sm font-medium text-neutral-400 sm:flex">
+          <a href="/skills" class="transition-colors hover:text-neutral-50">Skills</a>
+          <a href="/#harga" class="rounded-full border border-white/[0.12] px-4 py-2 text-neutral-100 transition-colors hover:bg-white/[0.06]">Gabung belajar</a>
+        </div>
+      </nav>
+
+      <div class="relative mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-20 lg:px-8">
+        <div class="max-w-4xl">
+          <div class="mb-5 flex items-center gap-3">
+            <span class="h-px w-8 bg-brand-300"></span>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">Tooling gratis · tinggal contek</p>
+          </div>
+          <h1 class="text-[clamp(2.8rem,8vw,6.8rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-neutral-50">
+            Jangan mulai<br /><span class="text-neutral-500">dari halaman kosong.</span>
+          </h1>
+          <div class="mt-7 grid max-w-3xl gap-4 text-sm leading-relaxed text-neutral-400 sm:grid-cols-2 sm:text-base">
+            <p>Ini kumpulan “surat kerja” buat AI. Kamu tinggal pilih hasil yang kamu mau, ganti bagian dalam kurung, lalu jalan.</p>
+            <p class="sm:border-l sm:border-white/[0.1] sm:pl-6">Mulai dari video faceless sampai kalender konten. Gratis, tanpa login, dan akan terus ditambah.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <ToolingSpecLibrary client:load />
+
+    <footer class="border-t border-white/[0.09] px-4 py-10 text-center text-xs text-neutral-500 sm:px-6">
+      Dibuat supaya kamu lebih cepat mulai, bukan supaya prompt terlihat rumit. · <a href="/" class="text-neutral-300 hover:text-white">Bareng Ibrahim</a>
+    </footer>
+  </main>
+</BaseLayout>

@@ -1,0 +1,68 @@
+---
+week: 9
+title: "Testing & Polish — Build Ugly First, Style NOW"
+phase: "launch"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+
+![Dari sketsa kasar ke hasil yang dipoles.](/lessons/week/week-09.svg)
+
+
+## Objectives
+
+- Transisi dari MVP (works) ke MLP (lovable)
+- Performance optimization
+- UI polish & delight moments
+- Mobile responsiveness
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Shape Up — functional first, pretty last (sekarang waktunya pretty)", format: "Artikel", duration: "15 min" },
+  { title: "Debug mindset — error = info, bukan musuh", format: "Artikel", duration: "10 min" },
+  { title: "MLP thinking — apa yang bikin user SUKA", format: "Artikel", duration: "20 min" },
+]} />
+
+## Konsep: MVP → MLP
+
+**MVP** (Minimum Viable Product) = "Works. Orang bisa pakai."
+**MLP** (Minimum Lovable Product) = "Works AND orang SUKA pakai."
+
+Perbedaannya bukan di fitur banyak, tapi di **polish**:
+- Loading states yang jelas
+- Empty states yang membantu
+- Error messages yang manusiawi
+- Micro-animations yang subtle
+- Mobile yang nyaman
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-20 min", activity: "Fix all known bugs (priority: critical → high → medium)" },
+  { time: "20-40 min", activity: "Performance — Lighthouse, Core Web Vitals" },
+  { time: "40-55 min", activity: "Mobile responsiveness (375px, 768px, 1280px)" },
+  { time: "55-75 min", activity: "UI polish — loading states, empty states, error states" },
+  { time: "75-90 min", activity: "Delight moments — micro-animations, micro-copy" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Minta 1 teman coba app kamu 5 menit TANPA instruksi. Catat: di mana bingung? Apa komentar pertama? Di mana berhenti?" weekId={9} questionId={1} />
+
+<GuidedQuestion client:load prompt="Delight moments — apa 1 detail kecil yang bisa bikin user senyum?" weekId={9} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={9} items={[
+  "MLP complete — app tested, polished, lovable",
+  "Lighthouse score 80+ (Performance, Accessibility, Best Practices)",
+  "Mobile tested & responsive",
+]} />
+
+**Output:** MLP complete. App bukan cuma works, tapi lovable dan delightful.

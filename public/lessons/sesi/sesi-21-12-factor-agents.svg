@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">12-Factor Agents</title>
+  <desc id="desc">Dua belas kartu mengelilingi alur AI memilih, kode bekerja, dan manusia menyetujui.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071612"/>
+      <stop offset="0.55" stop-color="#0b2420"/>
+      <stop offset="1" stop-color="#11100f"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#4ade80" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" rx="40" fill="url(#bg)"/>
+  <circle cx="600" cy="315" r="300" fill="url(#glow)"/>
+  <g fill="none" stroke="#5ee29b" stroke-opacity=".22" stroke-width="2">
+    <path d="M236 156C380 70 472 76 600 162"/>
+    <path d="M600 162C736 76 836 80 964 156"/>
+    <path d="M964 474C828 558 732 554 600 468"/>
+    <path d="M600 468C462 556 362 550 236 474"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="600" y="70" fill="#d7f8e5" font-size="22" font-weight="700" letter-spacing="5">SESI 21 · BARU · WAJIB</text>
+    <text x="600" y="130" fill="#ffffff" font-size="52" font-weight="700">12-Factor Agents</text>
+    <text x="600" y="166" fill="#a9bdb5" font-size="20">Biar agent nggak gampang ngaco</text>
+  </g>
+  <g filter="url(#shadow)" font-family="Arial, Helvetica, sans-serif">
+    <rect x="380" y="224" width="440" height="184" rx="28" fill="#101d19" stroke="#5ee29b" stroke-opacity=".45"/>
+    <g text-anchor="middle">
+      <text x="600" y="270" fill="#8ff0b8" font-size="17" font-weight="700" letter-spacing="2">ALUR KECIL YANG BISA DIPERIKSA</text>
+      <text x="600" y="322" fill="#fff" font-size="30" font-weight="700">AI memilih langkah</text>
+      <text x="600" y="360" fill="#c5d3cd" font-size="22">Kode bekerja · Manusia menyetujui</text>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
+    <g fill="#10251d" stroke="#5ee29b" stroke-opacity=".55">
+      <rect x="74" y="130" width="100" height="68" rx="18"/><rect x="190" y="106" width="100" height="68" rx="18"/>
+      <rect x="74" y="216" width="100" height="68" rx="18"/><rect x="190" y="202" width="100" height="68" rx="18"/>
+      <rect x="74" y="302" width="100" height="68" rx="18"/><rect x="190" y="298" width="100" height="68" rx="18"/>
+      <rect x="910" y="106" width="100" height="68" rx="18"/><rect x="1026" y="130" width="100" height="68" rx="18"/>
+      <rect x="910" y="202" width="100" height="68" rx="18"/><rect x="1026" y="216" width="100" height="68" rx="18"/>
+      <rect x="910" y="298" width="100" height="68" rx="18"/><rect x="1026" y="302" width="100" height="68" rx="18"/>
+    </g>
+    <g fill="#d8f9e5" font-size="24">
+      <text x="124" y="173">01</text><text x="240" y="149">02</text><text x="124" y="259">03</text><text x="240" y="245">04</text>
+      <text x="124" y="345">05</text><text x="240" y="341">06</text><text x="960" y="149">07</text><text x="1076" y="173">08</text>
+      <text x="960" y="245">09</text><text x="1076" y="259">10</text><text x="960" y="341">11</text><text x="1076" y="345">12</text>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <rect x="330" y="474" width="540" height="72" rx="36" fill="#5ee29b"/>
+    <text x="600" y="519" fill="#062217" font-size="24" font-weight="700">Jelas · Bisa dijeda · Aman saat gagal</text>
+  </g>
+</svg>

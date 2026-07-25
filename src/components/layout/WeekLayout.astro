@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from './LearnShell.astro';
+import LessonTracker from '../lxp/LessonTracker.tsx';
+
+interface Props {
+  week: number;
+  title: string;
+  phase: string;
+  estimatedTime: string;
+  preworkTime: string;
+}
+
+const { week, title, phase, estimatedTime, preworkTime } = Astro.props;
+
+const phaseLabels: Record<string, string> = {
+  think: 'Think & Discover',
+  build: 'Build & Integrate',
+  launch: 'Launch & Earn',
+};
+
+const phaseLabel = phaseLabels[phase] || 'Think & Discover';
+
+const prevWeek = week > 1 ? week - 1 : null;
+const nextWeek = week < 11 ? week + 1 : null;
+---
+
+<BaseLayout title={`W${week}: ${title} — Bareng Ibrahim`}>
+  <LearnShell>
+    <LessonTracker client:load type="Minggu" title={`Minggu ${week}: ${title}`} href={Astro.url.pathname} />
+    <main class="flex-1 min-w-0">
+      <div class="mx-auto max-w-3xl px-4 py-12 lg:px-8 lg:py-16">
+        <!-- Week header -->
+        <div class="mb-12 animate-fade-in-up">
+          <div class="mark-row mb-4">
+            <span class="mark-dot"></span>
+            <span class="mark-label">{phaseLabel} · {estimatedTime} live · {preworkTime} pre-work</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.05]">
+            <span class="text-neutral-400 dark:text-neutral-500 font-mono text-3xl sm:text-4xl lg:text-5xl mr-2">W{week}</span>
+            {title}
+          </h1>
+        </div>
+
+        <!-- Content -->
+        <div class="prose animate-fade-in-up" style="animation-delay: 80ms;">
+          <slot />
+        </div>
+
+        <!-- Navigation -->
+        <nav class="mt-20 pt-10 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-4 animate-fade-in-up" style="animation-delay: 120ms;" aria-label="Navigasi minggu">
+          {prevWeek ? (
+            <a
+              href={`/week/week-${String(prevWeek).padStart(2, '0')}`}
+              class="group flex flex-col items-start gap-1 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors min-w-0 flex-1"
+            >
+              <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-500 font-mono">← W{prevWeek}</span>
+              <span class="font-medium truncate w-full">Sebelumnya</span>
+            </a>
+          ) : <div class="flex-1" />}
+
+          {nextWeek ? (
+            <a
+              href={`/week/week-${String(nextWeek).padStart(2, '0')}`}
+              class="group flex flex-col items-end gap-1 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors min-w-0 flex-1 text-right"
+            >
+              <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-500 font-mono">W{nextWeek} →</span>
+              <span class="font-medium truncate w-full">Selanjutnya</span>
+            </a>
+          ) : <div class="flex-1" />}
+        </nav>
+      </div>
+    </main>
+  </LearnShell>
+</BaseLayout>

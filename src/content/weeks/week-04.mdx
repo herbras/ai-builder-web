@@ -1,0 +1,75 @@
+---
+week: 4
+title: "Data & Auth — App Jadi Hidup"
+phase: "build"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import AuthFlow from '../../components/motion/AuthFlow';
+
+![Data & auth — aplikasi mulai hidup dan aman.](/lessons/week/week-04.svg)
+
+
+## Objectives
+
+- Database pertama kali masuk
+- Setup authentication & login flow
+- Data flow end-to-end works
+- **SECURITY AWARENESS: Backup, safety first**
+
+> ⚠️ **CRITICAL:** Dari minggu ini, data bisa hilang kalau ceroboh. Backup sebelum eksperimen. Jangan pernah suruh AI "hapus semua data" atau "drop table" tanpa tahu persis apa yang terjadi.
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "State & data flow — dari statis ke dinamis", format: "Artikel", duration: "15 min" },
+  { title: "Database 101 — tabel, kolom, relasi", format: "Artikel", duration: "15 min" },
+  { title: "Authentication — login flow & kenapa penting", format: "Artikel", duration: "15 min" },
+  { title: "Database safety — backup, recovery, apa yang NGGAK bisa di-undo", format: "Artikel", duration: "15 min" },
+]} />
+
+## Konsep: Authentication Flow
+
+<AuthFlow client:visible />
+
+Authentication = proses memastikan "kamu beneran kamu". Flow-nya:
+1. **User** memasukkan email + password
+2. **Server** mengecek ke database: cocok nggak?
+3. Kalau cocok → server kasih **token** (kartu identitas digital)
+4. Browser simpan token → setiap request selanjutnya, token dikirim sebagai bukti identitas
+5. **Session** aktif — user bisa akses data pribadinya
+
+> Token itu seperti gelang festival. Sekali dapat, kamu bisa masuk ke semua area tanpa perlu tunjukin tiket lagi.
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "Setup Supabase / Cloudflare D1 — database + auth" },
+  { time: "15-30 min", activity: "Backup & safety first — cara export data, cara undo" },
+  { time: "30-50 min", activity: "Form yang simpan data ke database" },
+  { time: "50-65 min", activity: "User registration & login" },
+  { time: "65-80 min", activity: "Dashboard — data display, filter, sort" },
+  { time: "80-90 min", activity: "RLS (Row Level Security) — pengenalan" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Pikirin app yang kamu pakai tiap hari. Data apa aja yang mereka simpan tentang kamu? Gimana data itu saling berhubungan?" weekId={4} questionId={1} />
+
+<GuidedQuestion client:load prompt="Appetite — untuk proyek bootcamp, berapa jam per minggu yang realistis? Fitur mana yang worth waktu itu?" weekId={4} questionId={2} />
+
+<GuidedQuestion client:load prompt="Safety — Bayangin kamu nggak sengaja hapus semua data user. Apa yang terjadi? Gimana cara recover?" weekId={4} questionId={3} />
+
+## Post-work
+
+<Checklist client:load weekId={4} items={[
+  "MVP Stage 1: App dengan database & auth — end-to-end data flow works",
+  "Product docs — update Obsidian: data model, tabel apa aja, relasi",
+]} />
+
+**Output:** MVP Stage 1 complete. End-to-end data flow works. Database safety consciousness ditanamkan.

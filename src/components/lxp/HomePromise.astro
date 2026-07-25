@@ -1,0 +1,49 @@
+---
+import { WHATSAPP_COMMUNITY_URL } from '../../data/kelas';
+---
+
+<section class="px-6 py-16 lg:py-24">
+  <div class="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-neutral-200 bg-white px-7 pb-56 pt-10 shadow-beautiful-sm dark:border-neutral-800 dark:bg-neutral-900/60 sm:px-12 lg:min-h-96 lg:py-14 lg:pl-[22rem]">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 dot-grid opacity-30"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-8 h-72 w-72 rounded-full bg-brand-500/15 blur-3xl"></div>
+
+    <img
+      src="/images/ibrahim/peace.webp"
+      alt="Ibrahim menemani ruang belajar yang santai"
+      width="497"
+      height="493"
+      loading="lazy"
+      class="pointer-events-none absolute -bottom-14 left-1/2 w-52 -translate-x-1/2 select-none drop-shadow-2xl lg:-bottom-20 lg:left-8 lg:w-64 lg:translate-x-0"
+    />
+
+    <div class="relative z-10">
+      <div class="mark-row mb-4">
+        <span class="mark-dot"></span>
+        <span class="mark-label">Janji ruang belajar ini</span>
+      </div>
+      <h2 class="max-w-xl text-3xl font-semibold leading-tight tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
+        Kamu nggak perlu terlihat pintar di sini.
+      </h2>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
+        Datang sambil bingung boleh. Mengulang materi boleh. Tanya hal yang sama dua kali juga boleh. Yang penting kamu punya tempat untuk kembali dan orang yang bantu saat mentok.
+      </p>
+
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Nilai ruang belajar">
+        {['Mulai dari nol', 'Jalan pelan', 'Nanya tanpa malu'].map((value) => (
+          <li class="rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1.5 text-xs font-medium text-brand-700 dark:text-brand-300">
+            {value}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/dashboard" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-brand-500/30">
+          Masuk ke ruang belajar
+        </a>
+        <a href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-brand-500/20 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">
+          Kenalan di komunitas
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

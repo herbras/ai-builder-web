@@ -1,0 +1,20 @@
+---
+import { getCollection, render } from 'astro:content';
+import PlaybookLayout from '../../components/layout/PlaybookLayout.astro';
+
+const { slug } = Astro.params;
+const all = await getCollection('playbook');
+const entry = all.find((e) => e.id.replace(/\.mdx?$/, '') === slug);
+if (!entry) return new Response('Playbook tidak ditemukan', { status: 404 });
+
+const { Content } = await render(entry);
+---
+
+<PlaybookLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  readingTime={entry.data.readingTime}
+  dateUpdated={entry.data.dateUpdated}
+>
+  <Content />
+</PlaybookLayout>

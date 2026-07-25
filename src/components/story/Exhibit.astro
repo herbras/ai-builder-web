@@ -1,0 +1,16 @@
+---
+// Exhibit — a labelled quote/evidence card (à la Maggie Appleton's "Bell's
+// Exhibit A"): small label → big quote → dot-separated citation meta.
+interface Props {
+  label?: string;
+  cite?: string; // e.g. "The Spirit of the Laws · Montesquieu · 1750"
+}
+const { label, cite } = Astro.props;
+---
+<figure class="not-prose my-8 rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900/50 sm:p-8">
+  {label && <figcaption class="mb-3 text-sm font-medium text-neutral-500 dark:text-neutral-400">{label}</figcaption>}
+  <div class="text-xl leading-relaxed text-neutral-900 dark:text-neutral-50 [&>p]:m-0 [&>p+p]:mt-3">
+    <slot />
+  </div>
+  {cite && <div class="mt-4 text-sm text-neutral-500 dark:text-neutral-400">{cite}</div>}
+</figure>

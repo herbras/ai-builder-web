@@ -1,0 +1,24 @@
+---
+// Section header — ported from the Aceternity "Productized Agency" Header
+// (components/header.tsx): just a strong Title-Case h2 (tracking-tight, semibold)
+// + an optional muted subtitle. No ALL-CAPS eyebrow, no badge pill, no dot —
+// per HeroUI taste ("short Title Case headings, never uppercase", minimize badges).
+interface Props {
+  title: string;
+  subtitle?: string;
+  /** keep the old `badge` prop accepted (ignored) so existing callers don't break */
+  badge?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+const { title, subtitle, align = 'center', class: cls = '' } = Astro.props;
+const wrap = align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-3xl';
+---
+<div class={`${wrap} ${cls}`}>
+  <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.08] text-neutral-900 dark:text-neutral-50">
+    {title}
+  </h2>
+  {subtitle && (
+    <p class="mt-4 text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-snug">{subtitle}</p>
+  )}
+</div>

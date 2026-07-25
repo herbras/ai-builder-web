@@ -1,0 +1,193 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import MobileTabBar from '../components/layout/MobileTabBar.tsx';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** URL of hero image to preload (for atmospheric pages). Skip on minimal pages. */
+  preloadImage?: string;
+  /** Override OG image path (defaults to /og.png). Use absolute or root-relative. */
+  ogImage?: string;
+  /**
+   * Larang mesin pencari mengindeks halaman ini. Dipakai halaman yang isinya
+   * bukan milik kita untuk disebarkan (arsip terjemahan) atau yang memang cuma
+   * masuk akal buat pemilik akun. Auth saja tidak cukup: perayap bisa kena
+   * halaman ini lewat rujukan lain, dan yang kita mau adalah dia tidak pernah
+   * masuk indeks sejak awal.
+   */
+  noindex?: boolean;
+}
+
+const {
+  title = 'AI Builder bareng Ibrahim',
+  description = 'Belajar AI praktis bareng Ibrahim — santai, bertahap, dan langsung dipakai buat kerjaanmu.',
+  preloadImage,
+  ogImage = '/og.png',
+  noindex = false,
+} = Astro.props;
+
+// Astro.site is set in astro.config.mjs (https://sharing.sarbeh.com).
+// Fall back to current origin for local/preview builds without `site`.
+const SITE = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, SITE).toString();
+const ogImageUrl = new URL(ogImage, SITE).toString();
+const bottomNavExcluded = ['/login', '/logout', '/buy'].some(
+  (route) => Astro.url.pathname === route || Astro.url.pathname.startsWith(route + '/'),
+);
+---
+
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive" />}
+    <link rel="canonical" href={canonical} />
+
+    <!-- Favicons — SVG for modern browsers (adaptive light/dark), PNGs for fallbacks,
+         apple-touch-icon for iOS home-screen, ICO for legacy. -->
+    <link rel="icon" type="image/webp" sizes="256x256" href="/images/ibrahim/avatar.webp" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <!-- Open Graph (Facebook, WhatsApp, LinkedIn, iMessage, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AI Builder bareng Ibrahim" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI Builder bareng Ibrahim — belajar AI dengan langkah yang jelas." />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Aura asset CDN — atmospheric hero images load from here on most pages -->
+    <link rel="preconnect" href="https://hoirqrkdgbmvpwutwuwj.supabase.co" crossorigin />
+
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage} fetchpriority="high" crossorigin />
+    )}
+
+    <!-- Astro View Transitions — SPA-feel navigation. Combines with prefetch
+         (config) for near-instant page swaps. Browser-native View Transitions
+         API where supported, polyfilled where not. -->
+    <ClientRouter />
+
+    <!-- Mermaid renderer via `beautiful-mermaid` (Craft Agents). Pretty SVG
+         output, sync API, mono-derived theme. Lazy-loaded only on pages
+         that contain a `pre[data-language="mermaid"]` block. -->
+    <script>
+      // Mono palette derived from neutral-950 + neutral-50 + neutral-500 line.
+      const RENDER_OPTS = {
+        bg: '#0a0a0a',
+        fg: '#fafafa',
+        line: '#737373',
+        accent: '#fafafa',
+        muted: '#a3a3a3',
+        surface: '#171717',
+        border: '#404040',
+        font: 'JetBrains Mono, ui-monospace, monospace',
+      };
+
+      type Renderer = (text: string, opts?: typeof RENDER_OPTS) => string;
+      let rendererPromise: Promise<Renderer> | null = null;
+      function loadRenderer(): Promise<Renderer> {
+        // Dynamic import → Vite splits beautiful-mermaid + elkjs (~1.5MB)
+        // into a separate chunk loaded only when the first mermaid block is
+        // actually present on a page.
+        if (!rendererPromise) {
+          rendererPromise = import('beautiful-mermaid').then(
+            (m) => m.renderMermaidSVG as Renderer,
+          );
+        }
+        return rendererPromise;
+      }
+
+      async function renderAll() {
+        const nodes = document.querySelectorAll(
+          'pre[data-language="mermaid"]:not([data-mermaid-rendered]),' +
+          'pre > code.language-mermaid:not([data-mermaid-rendered])'
+        );
+        if (!nodes.length) return;
+
+        const render = await loadRenderer();
+
+        for (const node of nodes) {
+          const pre =
+            node.tagName === 'PRE'
+              ? (node as HTMLElement)
+              : (node.closest('pre') as HTMLElement | null);
+          if (!pre || pre.dataset.mermaidRendered === '1') continue;
+          pre.dataset.mermaidRendered = '1';
+
+          const src = (pre.textContent || '').trim();
+          if (!src) continue;
+
+          try {
+            const svg = render(src, RENDER_OPTS);
+            const wrapper = document.createElement('figure');
+            wrapper.className = 'my-7 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 overflow-x-auto';
+            wrapper.setAttribute('data-mermaid', '1');
+            wrapper.innerHTML = svg;
+            const svgEl = wrapper.querySelector('svg');
+            if (svgEl) {
+              svgEl.style.maxWidth = '100%';
+              svgEl.style.height = 'auto';
+              svgEl.style.display = 'block';
+              svgEl.style.margin = '0 auto';
+            }
+            pre.replaceWith(wrapper);
+          } catch (err) {
+            console.warn('[beautiful-mermaid] render failed:', err);
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderAll);
+      } else {
+        renderAll();
+      }
+      document.addEventListener('astro:page-load', renderAll);
+    </script>
+    <style>
+      body { font-synthesis: none; text-rendering: optimizeLegibility; }
+    </style>
+
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100">
+    <div class:list={[!bottomNavExcluded && 'pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0']}>
+      <slot />
+    </div>
+    {!bottomNavExcluded && (
+      <MobileTabBar
+        client:load
+        transition:persist="mobile-tab-bar"
+        currentPath={Astro.url.pathname}
+      />
+    )}
+  </body>
+</html>

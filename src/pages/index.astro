@@ -1,0 +1,348 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/lxp/SectionHeader.astro';
+import FounderplusHero from '../components/lxp/FounderplusHero.tsx';
+import WorldMap from '../components/lxp/WorldMap.tsx';
+import Marquee from '../components/lxp/Marquee.tsx';
+import CountUp from '../components/lxp/CountUp.tsx';
+import KelasGrid from '../components/lxp/KelasGrid.tsx';
+import CheckoutButton from '../components/lxp/CheckoutButton.astro';
+import FAQ from '../components/lxp/FAQ.tsx';
+import FunnelCheckout from '../components/FunnelCheckout.astro';
+import MonetizeCTA from '../components/lxp/MonetizeCTA.astro';
+import SiteFooter from '../components/lxp/SiteFooter.astro';
+import HomePromise from '../components/lxp/HomePromise.astro';
+import { CLASSES, PRICING, PLANS, OUTCOMES, AUDIENCE, INSTRUCTOR, TESTIMONIALS, rupiah, WHATSAPP_COMMUNITY_URL } from '../data/kelas';
+
+const featured = CLASSES.filter((c) => c.blurb);
+const comingSoonExtra = CLASSES.filter((c) => !c.blurb);
+
+const TOPICS = ['Strategi Bisnis', 'Konten & Pemasaran', 'Operasional', 'Riset & Skripsi', 'Copywriting', 'Riset Pasar', 'Caption & Copy', 'Customer Service', 'Automasi Kerja', 'Ide & Skrip', 'Belajar Materi', 'Strategi Konten'];
+
+const STATS = [
+  { value: CLASSES.length, suffix: '', label: 'Kelas & terus nambah' },
+  { value: 20, suffix: '+', label: 'Sesi materi praktis' },
+  { value: 11, suffix: '', label: 'Minggu latihan' },
+  { value: 100, suffix: '%', label: 'Tanpa coding' },
+];
+
+const FAQS = [
+  { q: 'Aku non-teknis, beneran bisa ikut?', a: 'Banget. Semua kelas dirancang buat non-teknis — nggak ada coding, fokusnya cara pakai AI dengan benar buat kerjaan kamu.' },
+  { q: 'Bedanya Member, All Resource, dan All Time?', a: 'Member Rp29 ribu buat masuk komunitas dan ruang belajar. All Resource Rp499 ribu membuka semua kelas dan resource selama setahun. All Time Rp1 juta membuka semuanya selamanya.' },
+  { q: 'Komunitasnya di mana?', a: 'Di WhatsApp. Kamu bisa masuk lewat paket Member, lalu nanya, berbagi hasil, dan dapat kabar resource baru.' },
+  { q: "Kelas yang 'Segera Hadir' kapan rilis?", a: 'Kelas baru ditambah bertahap. Pemilik All Resource atau All Time otomatis mendapat akses saat resource baru tersedia.' },
+  { q: 'Habis bayar, gimana cara aksesnya?', a: 'Pakai akun Founderplus yang sama saat checkout. Link akses akan muncul setelah pembayaran berhasil.' },
+];
+---
+
+<BaseLayout
+  title="AI Builder bareng Ibrahim — Belajar sampai bisa"
+  description="Komunitas & kelas AI praktis untuk non-teknis. Gabung sebagai member mulai Rp29 ribu, atau buka semua resource."
+>
+  <main class="bg-neutral-50 dark:bg-neutral-950 overflow-hidden">
+    <!-- Hero (full-screen video, Founderplus-branded) -->
+    <FounderplusHero client:load waUrl="#harga" />
+
+    <!-- Topic marquee + live stats -->
+    <section class="py-12 lg:py-16">
+      <Marquee client:visible items={TOPICS} />
+      <div class="mx-auto max-w-5xl px-6 mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8">
+        {STATS.map((s) => (
+          <div class="text-center">
+            <div class="text-3xl sm:text-4xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight">
+              <CountUp client:visible value={s.value} suffix={s.suffix} />
+            </div>
+            <p class="mt-1 text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-snug">{s.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Free tooling — a first-class utility, not another generic card grid -->
+    <section class="border-t border-neutral-200 bg-neutral-950 px-6 py-14 text-neutral-50 dark:border-neutral-800 lg:py-20">
+      <div class="mx-auto grid max-w-5xl items-end gap-8 lg:grid-cols-[1fr_auto]">
+        <div>
+          <div class="mb-5 flex items-center gap-3">
+            <span class="h-px w-8 bg-brand-300"></span>
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Tooling gratis</span>
+          </div>
+          <h2 class="max-w-3xl text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl">
+            Spec siap pakai.<br /><span class="text-neutral-500">Biar AI nggak menebak-nebak.</span>
+          </h2>
+          <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-400">
+            <span>Video AI</span><span class="text-neutral-700">/</span><span>Medsos + AI</span><span class="text-neutral-700">/</span><span>Tanpa login</span>
+          </div>
+        </div>
+        <a href="/tooling" class="group inline-flex min-h-12 w-fit items-center gap-3 rounded-full bg-neutral-50 px-5 text-sm font-semibold text-neutral-950 transition-transform hover:-translate-y-0.5">
+          Buka tooling
+          <span class="flex size-8 items-center justify-center rounded-full bg-neutral-950 text-neutral-50 transition-transform group-hover:rotate-[-8deg]">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Kelas -->
+    <section id="kelas" class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800 scroll-mt-20">
+      <SectionHeader badge="Kelas" title="Setiap kelas dirancang spesifik." subtitle="Untuk bidang dan kebutuhan tertentu. Pilih yang paling relevan, atau ambil semua dengan berlangganan." class="mb-12" />
+      <div class="mx-auto max-w-5xl">
+        <KelasGrid client:visible items={featured} waUrl={WHATSAPP_COMMUNITY_URL} />
+
+        {comingSoonExtra.length > 0 && (
+          <div class="mt-6 text-center">
+            <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400 mb-3">Lagi disiapin</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              {comingSoonExtra.map((c) => (
+                <span class="text-xs px-3 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400">{c.name}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <HomePromise />
+
+    <!-- Hasil belajar (feature cards) -->
+    <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40">
+      <SectionHeader badge="Hasil belajar" title="Setelah belajar di sini, kamu bisa:" class="mb-12" />
+      <div class="mx-auto max-w-5xl grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {OUTCOMES.map((o, i) => (
+          <div class="card-interactive group relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-6">
+            <span class="dot-grid pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute -top-6 right-3 select-none font-mono text-6xl font-semibold leading-none text-neutral-900/[0.05] dark:text-neutral-50/[0.06]">{String(i + 1).padStart(2, '0')}</span>
+            <span class="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-500/12 text-brand-600 dark:text-brand-400 mb-4 transition-colors group-hover:bg-brand-500/20">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+            </span>
+            <p class="relative text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">{o}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Member map -->
+    <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800">
+      <SectionHeader badge="Komunitas" title="Member tersebar di mana-mana." subtitle="Dari Medan sampai Makassar — belajar bareng orang yang sama-sama mau gerak." class="mb-10" />
+      <WorldMap client:visible />
+      <div class="mt-8 text-center">
+        <a href="/komunitas" class="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-brand-500/30 hover:opacity-90 transition-opacity">
+          Lihat komunitas
+        </a>
+      </div>
+    </section>
+
+    <!-- Testimoni member — cuma render kalau ada quote ASLI (TESTIMONIALS di kelas.ts) -->
+    {TESTIMONIALS.length > 0 && (
+      <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40">
+        <SectionHeader badge="Kata member" title="Yang udah duluan gerak." class="mb-12" />
+        <div class="mx-auto max-w-5xl grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TESTIMONIALS.map((t) => (
+            <figure class="card-interactive rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-6 flex flex-col">
+              <span class="mark-arc mb-4"><i></i><i></i><i></i></span>
+              <blockquote class="text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed flex-1">"{t.message}"</blockquote>
+              <figcaption class="mt-5 flex items-center gap-3">
+                {t.avatar ? (
+                  <img src={t.avatar} alt={t.name} width="36" height="36" class="h-9 w-9 rounded-full object-cover" />
+                ) : (
+                  <span class="h-9 w-9 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center text-sm font-semibold">{t.name.charAt(0)}</span>
+                )}
+                <div>
+                  <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 leading-tight">{t.name}</p>
+                  <p class="text-xs text-neutral-500 dark:text-neutral-400">{t.role}</p>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Pricing -->
+    <section id="harga" class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40 scroll-mt-20">
+      <SectionHeader badge="Harga" title="Pilih akses yang kamu butuhkan." subtitle="Mulai sebagai member, buka semua resource setahun, atau punya akses selamanya." class="mb-12" />
+      <div class="mx-auto max-w-5xl">
+        <div class="grid gap-4 lg:grid-cols-3 items-stretch">
+          {PLANS.map((plan) => {
+            const featuredPlan = plan.key === 'yearly';
+            return (
+              <div class:list={["relative flex flex-col rounded-3xl p-7", featuredPlan ? 'bg-gradient-to-b from-brand-500/[0.06] to-transparent ring-2 ring-brand-500 shadow-beautiful-lg lg:-mt-4 lg:mb-4' : 'border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950']}>
+                {/* title + badge */}
+                <div class="mb-1 flex items-center gap-2.5">
+                  <h3 class="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">{plan.name}</h3>
+                  {plan.badge && (
+                    <span class:list={["inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium", featuredPlan ? 'bg-brand-500 text-white' : 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300']}>{plan.badge}</span>
+                  )}
+                </div>
+                <p class="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">{plan.note}</p>
+
+                {/* price */}
+                <div class="mb-1 flex items-baseline gap-1.5">
+                  <span class="text-[2.25rem] sm:text-[2.4rem] lg:text-[2.15rem] xl:text-[2.25rem] font-semibold leading-none tracking-tight text-neutral-900 dark:text-neutral-50 tabular-nums">{rupiah(plan.price)}</span>
+                  <span class="text-sm text-neutral-500 dark:text-neutral-400">{plan.period}</span>
+                </div>
+                {plan.key === 'yearly' && (
+                  <p class="mb-6 text-xs text-brand-700 dark:text-brand-400">≈ Rp 42 ribu/bulan, dibayar per tahun</p>
+                )}
+                {plan.key !== 'yearly' && <div class="mb-6"></div>}
+
+                {/* features with checks */}
+                <ul class="mb-8 flex-1 space-y-3">
+                  {plan.features.map((f) => (
+                    <li class="flex items-start gap-2.5 text-sm text-neutral-700 dark:text-neutral-200">
+                      <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400">
+                        <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                <CheckoutButton slug={plan.slug} type={plan.type} label={plan.key === 'member' ? 'Gabung sebagai member' : `Pilih ${plan.name}`} variant={featuredPlan ? 'solid' : 'outline'} />
+              </div>
+            );
+          })}
+        </div>
+
+        <p class="mt-4 text-center text-xs text-neutral-500 dark:text-neutral-400">Checkout aman lewat Founderplus. Gunakan akun yang sama saat membeli dan membuka akses.</p>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-5 flex items-center justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Member · {rupiah(PRICING.member)}</p>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Masuk komunitas dan mulai belajar bareng.</p>
+            </div>
+            <a href="#harga" class="shrink-0 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:underline">Lihat paket ↑</a>
+          </div>
+          <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-5 flex items-center justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Beli satuan · dari {rupiah(PRICING.perClass)}</p>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Cuma butuh satu kelas? Beli, akses selamanya.</p>
+            </div>
+            <a href="#kelas" class="shrink-0 text-sm font-semibold text-brand-700 dark:text-brand-300 hover:underline">Pilih kelas →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Untuk siapa -->
+    <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800">
+      <SectionHeader badge="Untuk siapa" title="Cocok buat kamu yang:" class="mb-12" />
+      <div class="mx-auto max-w-4xl grid gap-3 sm:grid-cols-2">
+        {AUDIENCE.map((a) => (
+          <div class="card-interactive group relative rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-6 flex items-start gap-4">
+            <span class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500/12 text-brand-600 dark:text-brand-400 transition-colors group-hover:bg-brand-500/20">
+              {a.icon === 'briefcase' && (
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 8.25h16.5v9a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-9zM9 8.25V6.75a1.5 1.5 0 011.5-1.5h3a1.5 1.5 0 011.5 1.5v1.5M3.75 12.75h16.5" /></svg>
+              )}
+              {a.icon === 'store' && (
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.75L5.25 4.5h13.5l1.5 5.25M3.75 9.75a2.25 2.25 0 004.5 0 2.25 2.25 0 004.5 0 2.25 2.25 0 004.5 0 2.25 2.25 0 003.75 0M4.5 10.5v8.25a.75.75 0 00.75.75h13.5a.75.75 0 00.75-.75V10.5" /></svg>
+              )}
+              {a.icon === 'cap' && (
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5L21.75 9 12 13.5 2.25 9 12 4.5zM6.75 11.25v4.5c0 1.243 2.35 2.25 5.25 2.25s5.25-1.007 5.25-2.25v-4.5M20.25 9.75v4.5" /></svg>
+              )}
+              {a.icon === 'spark' && (
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m13.5-5.5l-2 2m-7 7l-2 2m11 0l-2-2m-7-7l-2-2" /></svg>
+              )}
+            </span>
+            <div>
+              <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight mb-1">{a.title}</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">{a.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Quote -->
+    <section class="px-6 py-16 lg:py-20 border-t border-neutral-200 dark:border-neutral-800">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="text-2xl sm:text-3xl font-medium text-neutral-900 dark:text-neutral-50 tracking-tight leading-snug">
+          "AI bukan soal siapa yang paling pintar, tapi siapa yang <span class="text-brand-600 dark:text-brand-400">paling cepat belajar</span>."
+        </p>
+      </div>
+    </section>
+
+    <!-- Pengajar (Ibrahim) -->
+    <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800">
+      <SectionHeader badge="Pengajar" title="Yang ngajarin, yang udah ngejalanin." class="mb-12" />
+      <div class="mx-auto max-w-4xl">
+        <div class="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-7 sm:p-10 shadow-beautiful-lg grid gap-8 sm:grid-cols-[auto_1fr] sm:items-start">
+          <!-- Visual: foto kalau ada, kalau nggak monogram signature -->
+          <div class="shrink-0">
+            {INSTRUCTOR.photo ? (
+              <img src={INSTRUCTOR.photo} alt={INSTRUCTOR.name} width="394" height="525" loading="lazy" class="h-36 w-28 object-contain drop-shadow-xl sm:h-40 sm:w-32" />
+            ) : (
+              <div class="relative h-28 w-28 rounded-2xl bg-gradient-to-br from-brand-500/15 to-brand-500/[0.03] border border-brand-500/20 flex items-center justify-center overflow-hidden">
+                <span class="text-5xl font-semibold text-brand-600 dark:text-brand-400 tracking-tight">{INSTRUCTOR.initial}</span>
+                <span class="absolute bottom-2 right-2 mark-arc"><i></i><i></i><i></i></span>
+              </div>
+            )}
+          </div>
+          <div>
+            <h3 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight">{INSTRUCTOR.name}</h3>
+            <p class="text-sm text-brand-700 dark:text-brand-400 font-medium mb-4">{INSTRUCTOR.role}</p>
+            <p class="text-[15px] text-neutral-700 dark:text-neutral-200 leading-relaxed mb-6">{INSTRUCTOR.bio}</p>
+            <ul class="space-y-2.5">
+              {INSTRUCTOR.points.map((p) => (
+                <li class="flex items-start gap-3 text-sm text-neutral-600 dark:text-neutral-300">
+                  <span class="mark-dot mt-2"></span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (2 kolom: kiri header + CTA WhatsApp, kanan accordion) -->
+    <section class="px-6 py-16 lg:py-24 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/40">
+      <div class="mx-auto max-w-5xl grid gap-10 lg:grid-cols-5 lg:gap-12 items-start">
+        <!-- Kiri: sticky header + CTA card -->
+        <div class="lg:col-span-2 lg:sticky lg:top-24">
+          <span class="mark-row mb-4"><span class="mark-dot"></span><span class="mark-label">FAQ</span></span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-tight mb-3">Masih ragu? Wajar.</h2>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">Pertanyaan yang paling sering masuk. Kalau yang kamu cari nggak ada di sini, tanya langsung — dibales orang, bukan bot.</p>
+          <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 p-6">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/12 text-brand-600 dark:text-brand-400">
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm5.8 14.16c-.24.68-1.42 1.31-1.96 1.36-.5.05-1.13.07-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.97-4.4-.15-.2-1.19-1.58-1.19-3.01s.75-2.14 1.02-2.43c.27-.29.58-.36.78-.36.2 0 .39.002.56.01.18.008.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.35 1.45.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
+              </span>
+              <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50">Masih ada yang ngeganjel?</p>
+            </div>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed mb-4">Gabung komunitas WhatsApp sebagai member. Tanya, berbagi progres, dan belajar bareng.</p>
+            <a href="#harga" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-500/30 hover:opacity-90 transition-opacity press-scale">
+              Gabung member — Rp29 ribu
+            </a>
+          </div>
+        </div>
+        <!-- Kanan: accordion -->
+        <div class="lg:col-span-3">
+          <FAQ client:visible items={FAQS} />
+        </div>
+      </div>
+    </section>
+
+    <!-- Komunitas CTA -->
+    <section class="px-6 py-16 lg:py-24">
+      <div class="mx-auto max-w-4xl">
+        <div class="rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-8 sm:p-12 text-center">
+          <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-tight mb-3">
+            Belajar bareng, gerak bareng.
+          </h2>
+          <p class="text-base text-white/80 leading-relaxed max-w-md mx-auto mb-7">
+            Gabung sebagai member. Tanya, lihat hasil orang lain, dan tetap update saat ada resource baru.
+          </p>
+          <a href="#harga" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-semibold bg-white text-brand-700 hover:bg-brand-50 transition-colors">
+            Gabung member — Rp29 ribu
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <MonetizeCTA />
+
+    <SiteFooter />
+
+    <FunnelCheckout />
+  </main>
+</BaseLayout>

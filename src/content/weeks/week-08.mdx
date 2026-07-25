@@ -1,0 +1,68 @@
+---
+week: 8
+title: "Payment & Monetization — Mulai Cuan"
+phase: "build"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+
+![Payment & monetisasi — mulai cuan.](/lessons/week/week-08.svg)
+
+
+## Objectives
+
+- Business model clarity
+- Payment flow end-to-end
+- Revenue engine setup
+- Pricing strategy
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Business model — gimana app kamu menghasilkan uang", format: "Artikel", duration: "15 min" },
+  { title: "Payment flow end-to-end", format: "Artikel", duration: "15 min" },
+  { title: "Security basics minimum", format: "Artikel", duration: "15 min" },
+  { title: "Pricing — free → freemium → paid → subscription", format: "Artikel", duration: "15 min" },
+]} />
+
+## Konsep: Payment Flow
+
+Payment flow end-to-end:
+1. **User** memilih plan/produk di app
+2. **Checkout** — user isi detail pembayaran
+3. **Payment Gateway** (Midtrans/Xendit) proses transaksi
+4. **Webhook** — gateway kirim konfirmasi ke server kamu
+5. **Server** update status → user dapat akses
+
+> Webhook signature verification itu WAJIB. Tanpa itu, siapapun bisa fake webhook dan "bayar" gratis.
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-20 min", activity: "Integrasi Midtrans / Xendit via Workers" },
+  { time: "20-40 min", activity: "Checkout flow — pilih plan → bayar → akses" },
+  { time: "40-55 min", activity: "Webhook payment — konfirmasi otomatis" },
+  { time: "55-70 min", activity: "Webhook signature verification (security)" },
+  { time: "70-90 min", activity: "Admin dashboard — transaksi & revenue tracking" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Siapa yang bayar buat product kamu? Berapa willingness to pay mereka? Gimana kamu tahu itu?" weekId={8} questionId={1} />
+
+<GuidedQuestion client:load prompt="Free tier — apa yang kamu kasih gratis? Di mana batasnya sebelum mereka perlu bayar?" weekId={8} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={8} items={[
+  "MLP: App bisa terima pembayaran — revenue engine ready",
+  "Webhook signature verification implemented",
+  "Product docs — business model, pricing, payment flow diagram",
+]} />
+
+**Output:** Payment system live. Revenue-generating. MLP stage approaching completion.

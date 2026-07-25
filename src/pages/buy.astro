@@ -1,0 +1,439 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import AtmosphericHero from '../components/layout/AtmosphericHero.astro';
+import MagneticButton from '../components/interactive/MagneticButton';
+import AnimatedPrice from '../components/interactive/AnimatedPrice';
+import StickyBuyBar from '../components/interactive/StickyBuyBar';
+
+const COURSE = {
+  title: 'Pengenalan Agentic AI',
+  tagline: '22 sesi dari teori sampai studi kasus.',
+  description: 'Building blocks AI agent modern, cara kerja efektif, tools, dan arsitektur — dengan playbook 30 hari untuk yang non-teknis.',
+  // Founderplus product slug — drives both the SDK button + access check.
+  slug: 'pengenalan-agentic-ai-84294e00',
+  productType: 'customProduct',
+  priceValue: 350000,
+  originalPriceValue: 500000,
+  priceLabel: 'Rp 350.000',
+  priceNote: 'Sekali bayar, akses selamanya',
+  buyUrl: 'https://academy.founderplus.id/p/pengenalan-agentic-ai-84294e00',
+  highlights: [
+    { tag: 'Fondasi', text: '22 sesi terstruktur, dari konsep dasar sampai arsitektur lanjutan' },
+    { tag: 'Slide', text: 'Slide presentasi tiap sesi (20 dari 21) bisa langsung dipresentasi ulang' },
+    { tag: 'Playbook', text: 'Roadmap 30 hari menguasai AI untuk non-teknis (485 baris)' },
+    { tag: 'Studi Kasus', text: 'Karpathy AutoResearch + cerita tim 20 orang Founderplus yang kerjaannya makin ringan bareng AI' },
+    { tag: 'Update', text: 'Akses selamanya, update gratis seterusnya' },
+  ],
+  phases: [
+    { num: '01', label: 'Fondasi', sub: 'Apa itu agent' },
+    { num: '02', label: 'Cara Kerja', sub: 'Efektif dengan agent' },
+    { num: '03', label: 'Tools', sub: 'Best practice' },
+    { num: '04', label: 'Arsitektur', sub: 'Strategi lanjutan' },
+  ],
+  // Bonus eksklusif — every buyer gets WhatsApp access to Ibrahim's personal agent
+  agent: {
+    capabilities: [
+      { tag: 'Product Manager', text: 'Tanya strategi, prioritas, breakdown spec — agent kasih jawaban berbasis konteks bisnis kamu.' },
+      { tag: 'Bikin Website', text: 'Kasih deskripsi via WhatsApp, agent build website dan deploy. Kamu cek hasilnya.' },
+      { tag: 'Riset Internet', text: 'Cari competitor, validate idea, gali insight market. Agent yang summarize.' },
+      { tag: 'Planning', text: 'OKR, roadmap, work breakdown — agent susun, kamu approve.' },
+    ],
+  },
+};
+
+// Other products by Ibrahim — cross-sell at the bottom of the buy page.
+// Each uses Founderplus funnel-tracker SDK (data-product-slug + data-product-type).
+const OTHER_PRODUCTS = [
+  {
+    slug: 'mentoring-ai',
+    type: 'customProduct',
+    name: 'Mentoring 1-on-1',
+    tag: 'Sesi langsung',
+    desc: 'Bukan webinar, bukan kursus. Ngobrol langsung — kamu cerita situasi, Ibrahim bantu breakdown, keluar dengan langkah konkret yang bisa dijalanin besoknya.',
+    meta: '~60 menit · Online (Meet/Zoom) atau Offline Jabodetabek',
+    price: 750000,
+    originalPrice: 1500000,
+    cta: 'Booking sesi',
+  },
+  {
+    slug: 'ebook-open-claw',
+    type: 'customProduct',
+    name: 'eBook: Install Open Claw',
+    tag: 'Panduan step-by-step',
+    desc: 'Panduan instalasi Open Claw dari nol sampai jalan. Anti ribet, dari pengalaman langsung — bukan copy-paste dokumentasi resmi yang bikin pusing.',
+    meta: 'Termasuk troubleshooting + update gratis',
+    price: 169000,
+    originalPrice: 299999,
+    cta: 'Beli ebook',
+  },
+  {
+    slug: 'financy-template',
+    type: 'customProduct',
+    name: 'Financy Template',
+    tag: 'Financial Controller',
+    desc: 'Web-based, mobile-friendly, data lokal di browser. Langsung pakai untuk track keuangan freelance / bisnis kecil.',
+    price: 99000,
+    cta: 'Beli template',
+  },
+  {
+    slug: 'financy-spreadsheet',
+    type: 'customProduct',
+    name: 'Financy + Spreadsheet',
+    tag: 'Tracking serius',
+    desc: 'Semua di Financy Template, plus integrasi Google Sheets buat reporting bulanan dan share ke akuntan.',
+    price: 299000,
+    cta: 'Beli bundle',
+  },
+  {
+    slug: 'turath-plugin',
+    type: 'customProduct',
+    name: 'Turath Plugin',
+    tag: 'Plugin produktivitas',
+    desc: 'Plugin ringan untuk workflow harian.',
+    price: 50000,
+    cta: 'Beli plugin',
+  },
+];
+
+const formatRupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
+
+const HERO_IMAGE = 'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/5ee0a38a-b5d3-4531-8793-98beed4af162_800w.jpg';
+---
+
+<BaseLayout title={`Beli ${COURSE.title} — Bareng Ibrahim`} description={COURSE.description} preloadImage={HERO_IMAGE}>
+  <Header />
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <AtmosphericHero src={HERO_IMAGE} />
+
+    <div class="relative mx-auto max-w-2xl px-6 py-16 lg:py-24">
+      <a
+        href="/"
+        class="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 mb-12 transition-colors"
+      >
+        <svg class="w-3 h-3 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+        Kembali
+      </a>
+
+      <!-- Hero -->
+      <div class="mb-12 animate-fade-in-up">
+        <div class="mark-row mb-4">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Course Berbayar</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.02] mb-4">
+          {COURSE.title}.
+        </h1>
+        <p class="text-xl sm:text-2xl text-neutral-700 dark:text-neutral-200 font-medium tracking-tight leading-snug mb-3">
+          {COURSE.tagline}
+        </p>
+        <p class="text-base text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-xl">
+          {COURSE.description}
+        </p>
+      </div>
+
+      <!-- Price + SDK-handled CTA -->
+      <div data-buy-trigger class="mb-16 animate-fade-in-up" style="animation-delay: 60ms;">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
+          <AnimatedPrice
+            client:visible
+            value={COURSE.priceValue}
+            prefix="Rp "
+            className="text-5xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight"
+          />
+          <span class="text-xl sm:text-2xl text-neutral-400 dark:text-neutral-500 line-through tabular-nums">
+            Rp {COURSE.originalPriceValue.toLocaleString('id-ID')}
+          </span>
+        </div>
+        <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-7">{COURSE.priceNote}</p>
+
+        <button
+          type="button"
+          data-product-slug={COURSE.slug}
+          data-product-type={COURSE.productType}
+          class="group inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-semibold bg-brand-500 text-white hover:opacity-95 transition-opacity focus:outline-none focus:ring-4 focus:ring-brand-500/30"
+        >
+          Beli Sekarang
+          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+        </button>
+        <p class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">
+          Sudah beli? <a href="/login" class="underline hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors">Masuk di sini</a>
+        </p>
+      </div>
+
+      <!-- 4 phase teasers (preview tanpa expose curriculum) -->
+      <section class="mb-16 animate-fade-in-up" style="animation-delay: 120ms;">
+        <div class="mark-row mb-5">
+          <span class="mark-dot"></span>
+          <span class="mark-label">4 Bagian, 22 sesi</span>
+        </div>
+        <div class="grid grid-cols-2 gap-px bg-neutral-200 dark:bg-neutral-800 rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800">
+          {COURSE.phases.map((p) => (
+            <div class="bg-neutral-50 dark:bg-neutral-950 p-5 sm:p-6 group transition-colors hover:bg-white dark:hover:bg-neutral-900/60">
+              <p class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-500 font-mono mb-3">{p.num}</p>
+              <h3 class="text-base sm:text-lg font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight mb-1">{p.label}</h3>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">{p.sub}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Highlights -->
+      <section class="mb-16 animate-fade-in-up" style="animation-delay: 180ms;">
+        <div class="mark-row mb-5">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Yang kamu dapet</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {COURSE.highlights.map((h) => (
+            <div class="card-interactive rounded-2xl bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-5">
+              <div class="mark-row mb-2">
+                <span class="mark-dot"></span>
+                <span class="mark-label">{h.tag}</span>
+              </div>
+              <p class="text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">{h.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Bonus eksklusif: Agent Ibrahim via WhatsApp -->
+      <section class="mb-16 animate-fade-in-up" style="animation-delay: 220ms;">
+        <div class="relative rounded-3xl bg-neutral-900 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 overflow-hidden p-8 sm:p-10">
+          <!-- Soft gradient overlay -->
+          <div class="absolute inset-0 bg-gradient-to-br from-neutral-800/40 via-transparent to-neutral-950/60 pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-emerald-400/[0.06] blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+          <div class="relative">
+            <div class="mark-row mb-4">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300/90"></span>
+              <span class="text-[10px] uppercase tracking-[0.3em] text-emerald-200/70 font-medium">Bonus eksklusif untuk pembeli</span>
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-[1.1] mb-3">
+              Agent pribadi Ibrahim<br />
+              <span class="text-white/50">jadi PM kamu — via WhatsApp.</span>
+            </h2>
+            <p class="text-base text-white/70 leading-relaxed max-w-xl mb-8">
+              Beli course = bukan cuma dapet materi. Kamu juga dapet akses langsung ke AI agent yang Ibrahim bangun sendiri. Chat WhatsApp, agent kerja: research, draft, deploy, planning — apapun yang dibahas di course, agent eksekusi.
+            </p>
+
+            <!-- WhatsApp-style preview snippet (decorative, accessible-friendly) -->
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-5 mb-8" role="img" aria-label="Contoh chat: 'Tolong bikinin landing page untuk produk X' — agent membalas dengan link deploy">
+              <div class="flex items-center gap-2 mb-3 pb-3 border-b border-white/10">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-[10px] uppercase tracking-[0.3em] text-white/50 font-mono">WhatsApp · Agent Ibrahim</span>
+              </div>
+              <div class="space-y-2.5">
+                <div class="text-sm text-white/85 bg-white/5 rounded-xl rounded-tl-sm px-3.5 py-2.5 max-w-[75%]">
+                  Bikinin landing page untuk produk tracker freelancer Indonesia, hero + pricing
+                </div>
+                <div class="text-sm text-emerald-100 bg-emerald-500/15 border border-emerald-400/15 rounded-xl rounded-tr-sm px-3.5 py-2.5 max-w-[75%] ml-auto">
+                  Done. Live di kasku.preview.run — cek section pricing, aku set 3 tier. Mau iterasi?
+                </div>
+              </div>
+            </div>
+
+            <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-4">
+              {COURSE.agent.capabilities.map((c) => (
+                <li class="flex items-start gap-3">
+                  <span class="mt-1.5 inline-block w-1.5 h-1.5 rounded-full bg-emerald-300/80 shrink-0"></span>
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.3em] text-emerald-200/60 font-medium mb-1">{c.tag}</p>
+                    <p class="text-sm text-white/80 leading-relaxed">{c.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <p class="mt-8 pt-6 border-t border-white/10 text-xs text-white/50 leading-relaxed">
+              Akses agent aktif otomatis setelah pembelian sukses. Nomor WhatsApp + onboarding singkat dikirim ke email kamu.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Other products by Ibrahim — supplemental cross-sell -->
+      <section class="mb-16 animate-fade-in-up" style="animation-delay: 260ms;">
+        <div class="mark-row mb-3">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Lain dari Ibrahim</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-snug mb-2">
+          Produk lain yang bisa kamu pakai.
+        </h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed mb-7 max-w-xl">
+          Mentoring 1-on-1, ebook tools, template kerjaan — pilih yang paling pas dengan kebutuhan kamu sekarang.
+        </p>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          {OTHER_PRODUCTS.map((p) => (
+            <article class="card-interactive rounded-2xl bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-5 flex flex-col">
+              <div class="mark-row mb-2">
+                <span class="mark-dot"></span>
+                <span class="mark-label">{p.tag}</span>
+              </div>
+              <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight mb-2">{p.name}</h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed mb-3 flex-1">{p.desc}</p>
+              {p.meta && (
+                <p class="text-[10px] uppercase tracking-[0.2em] text-neutral-400 dark:text-neutral-500 font-mono mb-3">{p.meta}</p>
+              )}
+              <div class="flex items-end justify-between gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                <div>
+                  <div class="text-lg font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight tabular-nums">{formatRupiah(p.price)}</div>
+                  {p.originalPrice && (
+                    <div class="text-[11px] text-neutral-400 dark:text-neutral-500 line-through tabular-nums">{formatRupiah(p.originalPrice)}</div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  data-product-slug={p.slug}
+                  data-product-type={p.type}
+                  class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-white hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                >
+                  {p.cta}
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p class="mt-5 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
+          Klik tombol beli → diarahkan ke checkout academy.founderplus.id. Akun sama, satu login untuk semua produk.
+        </p>
+      </section>
+
+      <!-- Footer note -->
+      <div class="pt-10 border-t border-neutral-200 dark:border-neutral-800 animate-fade-in-up" style="animation-delay: 300ms;">
+        <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+          Setelah pembayaran sukses di academy.founderplus.id, kembali ke <a href="/login" class="underline hover:text-neutral-900 dark:hover:text-neutral-50">halaman login</a> dengan akun yang sama. Akses sesi dan slide langsung terbuka.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sticky bottom buy bar — shows once user passes the price section.
+         Uses SDK pattern (data-product-slug + data-product-type) so the
+         funnel-tracker handles checkout, same as the primary CTA. -->
+    <StickyBuyBar
+      client:idle
+      title={COURSE.title}
+      price={COURSE.priceLabel}
+      productSlug={COURSE.slug}
+      productType={COURSE.productType}
+      buyLabel="Beli — Rp 350K"
+    />
+
+    <!-- Same-origin funnel handler — replaces cdn.founderplus.id/funnel-tracker.js
+         to bypass CORS (academy CORS allowlist doesn't include arbitrary deploy
+         domains like sharing.sarbeh.com). Same payload shape, same redirect. -->
+    <script is:inline>
+      (function () {
+        var ACADEMY = 'https://academy.founderplus.id';
+        var TYPE_MAP = {
+          course:               { id: 0, value: 'course',               title: 'Course' },
+          event:                { id: 1, value: 'event',                title: 'Event' },
+          learningPath:         { id: 3, value: 'learningPath',         title: 'Learning Program' },
+          subscriptionPackage:  { id: 4, value: 'subscriptionPackage',  title: 'Subscription Package' },
+          mentoring:            { id: 5, value: 'mentoring',            title: 'Mentoring' },
+          customProduct:        { id: 6, value: 'customProduct',        title: 'Custom Product' },
+        };
+
+        function getStoredUTM() {
+          try {
+            var raw = sessionStorage.getItem('fp_utm');
+            return raw ? JSON.parse(raw) : null;
+          } catch (e) { return null; }
+        }
+
+        // Capture UTM on landing — minimal, similar to original SDK behavior.
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var utmKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'];
+          var captured = {};
+          var anyUtm = false;
+          utmKeys.forEach(function (k) {
+            var v = params.get(k);
+            if (v) { captured[k] = v; anyUtm = true; }
+          });
+          if (anyUtm) sessionStorage.setItem('fp_utm', JSON.stringify(captured));
+        } catch (e) { /* ignore */ }
+
+        async function handleClick(el) {
+          var slug = el.getAttribute('data-product-slug');
+          var typeKey = el.getAttribute('data-product-type') || 'customProduct';
+          var typeConfig = TYPE_MAP[typeKey] || TYPE_MAP.customProduct;
+          if (!slug) return;
+
+          var originalText = el.innerHTML;
+          var originalDisabled = el.disabled;
+          el.disabled = true;
+          el.style.opacity = '0.6';
+          el.style.cursor = 'wait';
+
+          try {
+            // Fetch via same-origin proxy → no CORS issue.
+            var res = await fetch('/api/products/' + encodeURIComponent(slug), {
+              headers: { Accept: 'application/json' },
+            });
+            if (!res.ok) throw new Error('fetch failed: ' + res.status);
+            var json = await res.json();
+            var data = (json && json.payload) || (json && json.data) || json;
+            if (!data) throw new Error('empty product data');
+
+            var payload = {
+              uuid: data.uuid || data.id,
+              title: data.title || data.name,
+              price: data.sell_price || data.price || data.ticket_price || 0,
+              productType: { id: typeConfig.id, value: typeConfig.value, title: typeConfig.title },
+              slug: slug,
+              source: 'funnel-landing',
+              utm: getStoredUTM(),
+              referrer: document.referrer || null,
+              landingPage: window.location.href,
+              timestamp: Date.now(),
+            };
+
+            window.location.href = ACADEMY + '/payment?data=' + encodeURIComponent(JSON.stringify(payload));
+          } catch (err) {
+            console.error('[funnel] purchase error:', err);
+            // Fallback: open product page directly so user can buy from academy.
+            window.location.href = ACADEMY + '/p/' + slug;
+          } finally {
+            // Restore button (in case redirect was blocked)
+            setTimeout(function () {
+              el.disabled = originalDisabled;
+              el.style.opacity = '';
+              el.style.cursor = '';
+              el.innerHTML = originalText;
+            }, 1500);
+          }
+        }
+
+        function attach() {
+          var nodes = document.querySelectorAll('[data-product-slug]');
+          for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (el.dataset.fpAttached === '1') continue;
+            el.dataset.fpAttached = '1';
+            el.addEventListener('click', function (e) {
+              e.preventDefault();
+              handleClick(e.currentTarget);
+            });
+          }
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', attach);
+        } else {
+          attach();
+        }
+        // Re-attach for client-side island hydration (sticky bar mounts late)
+        var mo = new MutationObserver(attach);
+        mo.observe(document.body, { childList: true, subtree: true });
+      })();
+    </script>
+  </main>
+</BaseLayout>

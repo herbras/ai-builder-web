@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LearnShell from '../../../components/layout/LearnShell.astro';
+import DottedGlowBackground from '../../../components/lxp/DottedGlowBackground.tsx';
+import KenalanSkillsGrid from '../../../components/lxp/KenalanSkillsGrid.tsx';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('kenalanSkills');
+const skills = all
+  .map((e) => ({
+    title: e.data.title,
+    summary: e.data.summary,
+    category: e.data.category,
+    level: e.data.level,
+    status: e.data.status,
+    order: e.data.order,
+    slug: e.id.replace(/\.mdx?$/, ''),
+  }))
+  .sort((a, b) => a.order - b.order);
+---
+
+<BaseLayout title="Skill Pack Lanjutan — Kenalan sama AI">
+  <LearnShell>
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <div class="relative mx-auto max-w-3xl px-4 py-16 lg:px-8 lg:py-24">
+      <div class="relative mb-12 overflow-hidden rounded-3xl border border-neutral-200 bg-white/40 px-6 py-10 dark:border-neutral-800 dark:bg-neutral-900/30 sm:px-9 sm:py-12">
+        <DottedGlowBackground
+          client:visible
+          className="pointer-events-none [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_75%)]"
+          gap={16}
+          radius={1.4}
+          opacity={0.5}
+          color="#ddd3c8"
+          darkColor="#4a4038"
+          glowColor="#1aa572"
+          darkGlowColor="#3cc78f"
+          speedScale={0.6}
+        />
+        <div class="relative animate-fade-in-up">
+          <div class="mark-row mb-4">
+            <span class="mark-dot"></span>
+            <span class="mark-label">Skill pack lanjutan</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.05] mb-4">
+            Udah klop sama dasar?<br />
+            <span class="text-neutral-400 dark:text-neutral-500">Sekarang gali yang lebih dalam.</span>
+          </h1>
+          <p class="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl">
+            Skill pack buat kamu yang mau naik level. Detail sinematik, fashion, taste, sampai workflow yang lebih serius.
+          </p>
+          <p class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">
+            Ini bukan buat yang baru mulai. Kalo belum, kelarin dulu <a href="/kenalan" class="underline hover:text-neutral-900 dark:hover:text-neutral-100">5 sesi dasar</a>.
+          </p>
+        </div>
+      </div>
+
+      <KenalanSkillsGrid client:visible items={skills} />
+
+      <div class="mt-16 pt-10 border-t border-neutral-200 dark:border-neutral-800 text-center">
+        <a href="/kenalan" class="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors uppercase tracking-[0.3em]">
+          ← Daftar 5 Sesi Dasar
+        </a>
+      </div>
+    </div>
+  </main>
+</LearnShell>
+</BaseLayout>

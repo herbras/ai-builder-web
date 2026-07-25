@@ -1,0 +1,109 @@
+---
+export const prerender = false;
+
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from '../../components/layout/LearnShell.astro';
+import { kelompokPerBulan, menitBaca, keSlug, urutTerbaru } from '../../lib/kabar';
+
+const semua = await getCollection('kabar');
+const kelompok = kelompokPerBulan(semua);
+const terbaru = urutTerbaru(semua)[0];
+
+const tglPendek = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+---
+
+<BaseLayout
+  title="Kabar AI — Bareng Ibrahim"
+  description="Arsip Ben's Bites yang diterjemahkan ke Bahasa Indonesia."
+  noindex
+>
+  <LearnShell>
+    <main class="flex-1 min-w-0 bg-neutral-50 dark:bg-neutral-950">
+      {/* Ruang bawah sama seperti halaman baca: menyisakan tempat buat
+          MobileTabBar yang melayang (68px + 8px + safe area). */}
+      <div class="mx-auto max-w-3xl px-5 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pt-16 lg:pb-16">
+        <header class="mb-12">
+          <h1 class="text-4xl font-semibold leading-[1.08] tracking-tight text-neutral-50 sm:text-5xl">
+            Kabar AI
+          </h1>
+          <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-neutral-400">
+            Ben&rsquo;s Bites, diterjemahkan ke Bahasa Indonesia. Kabar mingguan soal
+            model baru, alat baru, dan apa yang lagi dikerjain orang-orang di AI.
+          </p>
+          <p class="mt-4 max-w-[60ch] text-sm leading-relaxed text-neutral-500">
+            Arsip pribadi. Naskah aslinya ditulis Ben Tossell dan tetap miliknya,
+            jadi halaman ini nggak diindeks mesin pencari dan nggak buat disebar.
+          </p>
+        </header>
+
+        {
+          semua.length === 0 ? (
+            <div class="rounded-2xl border border-neutral-800 px-5 py-8 text-center">
+              <p class="text-neutral-300">Belum ada edisi yang diterjemahkan.</p>
+              <p class="mt-2 text-sm text-neutral-500">
+                Jalankan <code class="rounded bg-neutral-800 px-1.5 py-0.5 text-neutral-300">bun run kabar:tarik</code>{' '}
+                buat menarik feed, lalu terjemahkan lewat <code class="rounded bg-neutral-800 px-1.5 py-0.5 text-neutral-300">/kabar-terjemah</code>.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Edisi terbaru diangkat jadi kartu besar. Arsip newsletter hampir
+                  selalu dibuka buat baca yang paling baru, jadi jangan bikin
+                  orang mindai daftar dulu buat nemu itu. */}
+              <a
+                href={`/kabar/${keSlug(terbaru.id)}`}
+                class="group block rounded-3xl border border-neutral-800 bg-neutral-900/40 px-6 py-7 transition-colors hover:border-neutral-700 hover:bg-neutral-900/70"
+              >
+                <span class="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                  Edisi terbaru
+                </span>
+                <h2 class="mt-2 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl">
+                  {terbaru.data.judul}
+                </h2>
+                <p class="mt-3 text-sm text-neutral-500">
+                  <time datetime={terbaru.data.terbit.toISOString().slice(0, 10)}>
+                    {new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(terbaru.data.terbit)}
+                  </time>
+                  <span class="mx-1.5 text-neutral-700">·</span>
+                  {menitBaca(terbaru.body ?? '')} menit baca
+                </p>
+              </a>
+
+              {kelompok.map(({ bulan, isi }) => (
+                <section class="mt-12">
+                  <h2 class="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                    {bulan}
+                  </h2>
+                  <ul class="mt-3 divide-y divide-neutral-900">
+                    {isi.map((e) => (
+                      <li>
+                        <a
+                          href={`/kabar/${keSlug(e.id)}`}
+                          class="group flex items-baseline gap-4 py-3.5 transition-colors"
+                        >
+                          <time
+                            datetime={e.data.terbit.toISOString().slice(0, 10)}
+                            class="w-16 shrink-0 text-sm tabular-nums text-neutral-600"
+                          >
+                            {tglPendek.format(e.data.terbit)}
+                          </time>
+                          <span class="min-w-0 flex-1 text-[0.9375rem] leading-snug text-neutral-300 group-hover:text-neutral-50">
+                            {e.data.judul}
+                          </span>
+                          <span class="shrink-0 text-xs tabular-nums text-neutral-600">
+                            {menitBaca(e.body ?? '')} mnt
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </>
+          )
+        }
+      </div>
+    </main>
+  </LearnShell>
+</BaseLayout>

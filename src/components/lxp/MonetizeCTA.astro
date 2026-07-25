@@ -1,0 +1,67 @@
+---
+// Ported from the Aceternity "agenlabs-agency-template" CTA component
+// (Templates/agenlabs-agency-template/components/CTA.tsx). We keep its structure:
+// a rounded card with a grid-pattern background layer masked by a vertical
+// gradient, and a centered z-20 content block with headline + body + button.
+// Adapted: Next-isms removed (pure .astro markup), recolored from slate/gray to
+// our emerald + neutral palette, BlurImage dependency dropped, copy + links ours,
+// and the single ring-bordered link expanded into a primary + secondary CTA.
+
+const FOR_CREATORS_URL =
+  'https://academy.founderplus.id/for-creators?utm_source=sharing.sarbeh.com&utm_medium=referral&utm_campaign=powered_by_monetize';
+const FOUNDERPLUS_URL = 'https://dub.sh/founderplus';
+---
+
+<section class="px-6">
+  <div class="relative mx-auto mb-20 mt-20 h-full min-h-96 max-w-6xl overflow-hidden rounded-2xl bg-neutral-900 pb-4 text-neutral-100 xl:mx-auto">
+    <!-- grid pattern bg layer, masked with a vertical gradient (faithful to template) -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 top-0"
+      style="background-image: linear-gradient(to right, rgba(140,140,140,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(140,140,140,0.12) 1px, transparent 1px); background-size: 42px 42px; mask-image: linear-gradient(to bottom, transparent, black, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black, transparent);"
+    >
+    </div>
+    <!-- subtle emerald glow to match brand -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <div class="absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-500/15 blur-[140px]"></div>
+    </div>
+
+    <div class="relative z-20 gap-10 p-6 md:p-12">
+      <div class="text-center">
+        <span class="text-sm font-medium text-brand-300">Dibuat pakai Monetize</span>
+
+        <h2 class="mx-auto my-4 max-w-2xl text-center text-2xl font-bold tracking-tight md:text-4xl">
+          Website ini? Dibikin sendiri pakai Monetize.
+        </h2>
+
+        <p class="mx-auto my-4 max-w-xl text-center text-base font-light tracking-wide text-neutral-300 md:text-lg">
+          Monetize dari Founderplus — tools buat bikin & jual produk digital kamu
+          sendiri. Mau jual kelas, ebook, template, apapun — kamu yang bikin,
+          pakai <span class="font-medium text-brand-300">vibe coding</span>.
+          Diajarin dari nol di kelas ini. Wah, ternyata kamu juga bisa bikin
+          kayak gini.
+        </p>
+
+        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a
+            href={FOR_CREATORS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-brand-500/30 transition-opacity hover:opacity-90"
+          >
+            Jadi creator di Founderplus
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          </a>
+          <a
+            href={FOUNDERPLUS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center rounded-xl px-6 py-3.5 text-sm font-semibold text-neutral-100 ring-1 ring-neutral-100/30 transition-colors hover:bg-white/10 hover:ring-neutral-100/50"
+          >
+            Lihat Founderplus
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

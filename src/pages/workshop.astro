@@ -1,0 +1,57 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LearnShell from '../components/layout/LearnShell.astro';
+import SectionHeader from '../components/lxp/SectionHeader.astro';
+import WorkshopGrid from '../components/lxp/WorkshopGrid.astro';
+import { WORKSHOPS } from '../data/workshops';
+import { WHATSAPP_COMMUNITY_URL } from '../data/kelas';
+
+const past = WORKSHOPS.filter((w) => w.status === 'past');
+const upcoming = WORKSHOPS.filter((w) => w.status === 'upcoming');
+---
+
+<BaseLayout title="Workshop — Bareng Ibrahim" description="Kelas & workshop live: tutorial praktis pakai AI, lengkap dengan slides & rekaman.">
+  <LearnShell>
+  <main class="flex-1 min-w-0 bg-neutral-50 dark:bg-neutral-950">
+    <div class="mx-auto max-w-5xl px-5 py-12 lg:py-16">
+      <SectionHeader
+        align="left"
+        title="Workshop & kelas live"
+        subtitle="Sesi praktis bareng — bikin sesuatu beneran, langkah demi langkah. Lengkap dengan slides & rekaman buat diulang."
+        class="mb-10"
+      />
+
+      {upcoming.length > 0 && (
+        <div class="mb-12">
+          <h2 class="mb-4 text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Akan datang</h2>
+          <WorkshopGrid items={upcoming} />
+        </div>
+      )}
+
+      {past.length > 0 && (
+        <div>
+          <h2 class="mb-4 text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Sudah berlangsung</h2>
+          <WorkshopGrid items={past} />
+        </div>
+      )}
+
+      <!-- CTA -->
+      <div class="mt-14 rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 p-8 text-center sm:p-12">
+        <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Mau ikut workshop berikutnya?</h2>
+        <p class="mx-auto mt-3 max-w-md text-base leading-relaxed text-white/80">
+          Jadwal & undangan workshop selalu kami umumin duluan di komunitas WhatsApp. Gratis.
+        </p>
+        <a
+          href={WHATSAPP_COMMUNITY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-7 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-base font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+        >
+          Gabung komunitas — gratis
+        </a>
+      </div>
+    </div>
+  </main>
+  </LearnShell>
+</BaseLayout>

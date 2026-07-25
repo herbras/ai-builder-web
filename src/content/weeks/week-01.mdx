@@ -1,0 +1,273 @@
+---
+week: 1
+title: "Framing + Tools + First Deploy"
+phase: "think"
+estimatedTime: "1.5 jam"
+preworkTime: "45 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import Quiz from '../../components/interactive/Quiz';
+import RiverCrossing from '../../components/motion/RiverCrossing';
+import FramingExamples from '../../components/interactive/FramingExamples';
+import PromptCompare from '../../components/interactive/PromptCompare';
+import DeploySteps from '../../components/interactive/DeploySteps';
+import StarterTemplate from '../../components/interactive/StarterTemplate';
+import ProductThinkingLab from '../../components/interactive/ProductThinkingLab';
+import WeekTLDR from '../../components/ui/WeekTLDR';
+
+![Framing, tools, dan deploy pertama — roket pertama lepas landas.](/lessons/week/week-01.svg)
+
+
+## Objectives
+
+- Pahami cara framing masalah (River Crossing)
+- Kenali AI prototyping tools — dan pilih yang cocok buat kamu
+- Setup semua tools (Node.js, VS Code, GitHub, Google AI Studio, Cloudflare, Obsidian)
+- Deploy sesuatu yang LIVE di internet hari pertama
+
+<WeekTLDR client:load items={[
+  "Tulis framing River Crossing untuk ide kamu: Sisi Sini (masalah) → Sisi Sana (dunia ideal)",
+  "Bikin 1 prompt lengkap pakai formula CONTEXT + BRAND + TASK + FORMAT + CONSTRAINTS",
+  "Install semua tools: Node.js, VS Code, Obsidian, Google AI Studio, Cloudflare, GitHub",
+  "Deploy 1 website LIVE di internet — URL bisa dibuka siapapun",
+]} done="Kamu punya website live, framing yang tajam, prompt pertama, dan semua tools siap. Minggu depan kita mulai build." />
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Framing Problem → Solution (River Crossing model)", format: "Artikel", duration: "15 min" },
+  { title: "Kenalan dengan AI Prototyping Tools", format: "Baca di bawah", duration: "10 min" },
+  { title: "Install Node.js + VS Code + Obsidian", format: "Setup guide", duration: "20 min" },
+  { title: "Buat akun Google AI Studio, Cloudflare, GitHub", format: "Setup guide", duration: "15 min" },
+]} />
+
+---
+
+## Konsep: River Crossing
+
+<RiverCrossing client:visible />
+
+River Crossing adalah cara framing masalah dari Shape Up. Bayangkan kamu mau menyeberangkan orang dari sisi sini ke sisi sana lewat jembatan:
+
+- **Sisi Sini** = Realita sekarang. Pain point user. Masalah yang nyata.
+- **Jembatan** = Solution yang kamu build. Ini yang jadi app/product.
+- **Sisi Sana** = Dunia ideal setelah masalah terselesaikan. Outcome yang diinginkan.
+
+> Jangan langsung ke jembatan. Pastikan dulu: sisi sini benar-benar menyakitkan, dan sisi sana benar-benar diinginkan.
+
+### Contoh Framing: Good vs Bad
+
+Lihat perbedaan framing yang generik vs yang tajam. Klik tab untuk lihat contoh dari berbagai genre — SaaS, game, community, creative tool, dan niche B2B.
+
+<FramingExamples client:load />
+
+### Checklist Framing yang Tajam
+
+Framing kamu TAJAM kalau menjawab semua ini:
+
+- **SIAPA** yang punya masalah? (bukan "semua orang")
+- **APA** pain-nya yang spesifik? (bukan "butuh X")
+- **BERAPA** kerugian/frekuensi? (angka = credibility)
+- **Outcome TERUKUR** — bukan "lebih mudah" tapi "dalam 10 detik", "turun 80%", "Rp 0"
+
+<Quiz
+  client:load
+  weekId={1}
+  quizId={1}
+  question="Mana contoh framing 'Sisi Sini' yang paling tajam?"
+  options={[
+    { text: "Orang butuh app keuangan", correct: false },
+    { text: "Freelancer Indonesia harus buka 3 app tiap malam untuk rekap pengeluaran, sering lupa, nggak tahu sisa uang aman", correct: true },
+    { text: "Mengelola keuangan itu susah", correct: false },
+    { text: "Saya mau bikin app yang memudahkan keuangan", correct: false },
+  ]}
+  explanation="Framing yang tajam menyebut SIAPA (freelancer Indonesia), APA masalahnya (buka 3 app, sering lupa), dan DAMPAK-nya (nggak tahu sisa uang aman). Bukan pernyataan generik."
+/>
+
+---
+
+## Studi Kasus: Dari Masalah ke Prompt
+
+Sekarang lihat bagaimana pola pikir ini diterapkan ke 3 produk nyata. Bukan tutorial bikin app — tapi cara berpikir yang benar *sebelum* bikin app. Prompt di setiap studi kasus bisa langsung kamu copy-paste ke Google AI Studio.
+
+<ProductThinkingLab client:load />
+
+---
+
+## AI Prototyping Tools
+
+Kamu nggak perlu bisa coding untuk bikin tampilan yang bagus. Sekarang ada banyak tools AI yang bisa generate UI lengkap dari deskripsi teks — tinggal jelasin apa yang kamu mau.
+
+### Yang bisa kamu masukkan ke AI prototyping tools:
+
+- **Deskripsi produk** — "Buatkan landing page untuk app tracking kebiasaan dengan pricing section"
+- **Screenshot referensi** — Upload screenshot website yang kamu suka, minta AI bikin versi serupa
+- **Sketch / wireframe** — Gambar coret-coret di Excalidraw, foto, lalu upload — AI convert jadi UI
+- **Iterasi bertahap** — "Ubah warna jadi lebih gelap", "tambah testimonial section", "bikin mobile-friendly"
+
+### Rekomendasi: Google AI Studio (Gratis)
+
+Untuk bootcamp ini, kita pakai **Google AI Studio** sebagai default karena:
+- **Gratis** — nggak perlu bayar
+- **Nggak perlu install** — langsung pakai di browser
+- **Multimodal** — bisa terima teks, gambar, sketch, file
+- **Bisa prototype cepat** — masukkan deskripsi produk kamu, dapat UI dalam hitungan detik
+
+Link: [aistudio.google.com](https://aistudio.google.com)
+
+### Tools lain kalau kamu mau lebih serius
+
+| Tool | Harga | Kelebihan |
+|------|-------|-----------|
+| [**v0**](https://v0.dev) | Freemium | Generate React components, bisa copy-paste ke project |
+| [**Lovable**](https://lovable.dev) | Paid | Full-stack app builder, termasuk database & auth |
+| [**Same.new**](https://same.new) | Freemium | Clone website apapun dari URL — bagus untuk referensi |
+| [**Replit Agent**](https://replit.com) | Freemium | Cloud IDE + AI agent, bisa deploy langsung |
+| [**Firebase Studio**](https://firebase.studio) | Gratis | Cloud IDE dari Google, terintegrasi Firebase backend |
+| [**Aura**](https://aura.build) | Paid | Fokus design quality, hasil lebih polished |
+
+### Mau lebih advanced? Pakai AI Coding Agent
+
+Tools di atas bagus untuk prototyping visual. Tapi kalau kamu mau **kontrol penuh** — edit code langsung, bikin fitur custom, integrasi API — kamu butuh AI coding agent yang jalan di terminal:
+
+- [**Claude Code**](https://claude.ai/download) (Anthropic) — AI agent paling capable untuk coding. Install via `npm install -g @anthropic-ai/claude-code`. Pakai kalau kamu mau pair programming dengan AI yang bisa baca seluruh project kamu. *Paid (langganan Claude Pro/Max).*
+- [**Kimi CLI**](https://github.com/anthropics/kimi-cli) (Moonshot) — Alternatif gratis/murah. Install via `uv tool install kimi-cli`. Cocok buat yang baru mulai dan mau explore tanpa budget besar. *Free tier tersedia.*
+- [**GLM CLI**](https://github.com/anthropics/glm-cli) (Zhipu AI) — Opsi lain dari China, harga kompetitif. Kemampuan mirip Kimi CLI.
+
+> **Rekomendasi bootcamp:** Mulai dari Google AI Studio (gratis) untuk prototyping. Kalau sudah nyaman dan mau build lebih serius, upgrade ke Claude Code atau Kimi CLI. Setup lengkap ada di halaman [Setup](/setup).
+
+### Kapan pakai yang mana?
+
+1. **Brainstorm & sketch cepat** — [Google AI Studio](https://aistudio.google.com) (gratis, multimodal)
+2. **UI component individual** — [v0](https://v0.dev) (React, bisa copy-paste ke project)
+3. **Full MVP app** — [Lovable](https://lovable.dev) atau [Replit](https://replit.com) (termasuk database & auth)
+4. **Clone referensi** — [Same.new](https://same.new) (paste URL, dapat starter code)
+5. **Full control + custom code** — [Claude Code](https://claude.ai/download) atau [Kimi CLI](https://github.com/anthropics/kimi-cli) (terminal-based AI agent)
+
+<Quiz
+  client:load
+  weekId={1}
+  quizId={2}
+  question="Kamu punya ide app dan mau bikin prototype cepat tanpa install apapun. Tool mana yang paling cocok?"
+  options={[
+    { text: "VS Code + manual coding", correct: false },
+    { text: "Google AI Studio — gratis, di browser, terima gambar & teks", correct: true },
+    { text: "Figma — design tool profesional", correct: false },
+    { text: "PowerPoint — bikin mockup slide", correct: false },
+  ]}
+  explanation="Google AI Studio bisa langsung generate prototype dari deskripsi teks, screenshot, bahkan sketch coret-coret. Gratis dan nggak perlu install apapun."
+/>
+
+---
+
+## Prompt Engineering: Generic vs Kontekstual
+
+Kualitas output AI tergantung kualitas input kamu. Lihat perbedaan drastis antara prompt yang asal-asalan vs prompt yang punya context (skills + brand guideline).
+
+<PromptCompare client:load />
+
+### Formula Prompt yang Bagus
+
+```
+CONTEXT: [Siapa kamu / skill apa yang kamu minta]
+BRAND:   [Tone, warna, audience, personality]
+TASK:    [Apa yang harus di-generate — spesifik]
+FORMAT:  [Bentuk output yang diinginkan]
+CONSTRAINTS: [Apa yang NGGAK boleh dilakukan]
+```
+
+**Contoh prompt lengkap untuk AI Studio:**
+
+```
+Kamu adalah web designer expert yang paham UX untuk audience Indonesia.
+
+Brand context:
+- Nama produk: KasKu
+- Warna utama: sage green (#8B9E7C), accent: dark charcoal (#2D2D2D)
+- Tone: casual tapi profesional, kayak ngobrol sama teman yang lebih tau soal keuangan
+- Audience: freelancer Indonesia umur 25-35, non-technical
+
+Task: Buatkan landing page HTML lengkap dengan:
+1. Hero section: headline yang nyebut pain point (buka 3 app buat rekap pengeluaran)
+2. 3 fitur utama dengan icon sederhana
+3. Testimonial section (2 testimonial dari freelancer desain grafis dan content writer)
+4. Pricing: Gratis (50 transaksi/bulan) vs Pro Rp 49K/bulan (unlimited)
+5. CTA: "Coba Gratis 14 Hari"
+
+Constraints:
+- Jangan pakai gambar placeholder dari internet
+- Semua copy dalam Bahasa Indonesia
+- Mobile-friendly (responsive)
+- Jangan pakai framework CSS, cukup inline style atau <style> tag
+```
+
+<Quiz
+  client:load
+  weekId={1}
+  quizId={3}
+  question="Apa yang paling bikin output AI jadi lebih bagus?"
+  options={[
+    { text: "Pakai model AI yang paling mahal", correct: false },
+    { text: "Tulis prompt yang lebih panjang", correct: false },
+    { text: "Kasih context spesifik: siapa audience, apa brand-nya, dan constraints-nya", correct: true },
+    { text: "Minta AI bikin ulang sampai bagus", correct: false },
+  ]}
+  explanation="Context yang spesifik (audience, brand, constraints) jauh lebih penting daripada panjang prompt atau model yang dipakai. Prompt pendek tapi punya context tajam > prompt panjang tapi generik."
+/>
+
+---
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-10 min", activity: "Environment check — troubleshoot setup issues. Yang belum setup, pakai StackBlitz sementara." },
+  { time: "10-30 min", activity: "Framing: Problem → Solution — River Crossing exercise. Tulis framing untuk ide kamu sendiri. Feedback langsung dari mentor." },
+  { time: "30-50 min", activity: "Prompt Engineering di AI Studio — demo live: prompt generic vs kontekstual. Peserta coba bikin prompt untuk produk mereka." },
+  { time: "50-70 min", activity: "Build + Deploy ke Cloudflare Pages — dari nol sampai live di internet. Ikuti step-by-step guide." },
+  { time: "70-80 min", activity: "Custom domain — quick demo connect domain. Peserta lanjutkan di async." },
+  { time: "80-90 min", activity: "Tool ecosystem: Claude Code vs KIMI CLI — demo singkat, rekomendasi per budget. Q&A." },
+]} />
+
+---
+
+## Hands-on: Starter Template
+
+Copy template ini ke `src/App.jsx` kamu. Ganti 3 placeholder dengan ide produk kamu dari River Crossing exercise tadi.
+
+<StarterTemplate client:load />
+
+---
+
+## Hands-on: Deploy Step-by-Step
+
+Ikuti langkah-langkah ini untuk deploy website pertama kamu. Centang setiap step yang sudah selesai.
+
+<DeploySteps client:load />
+
+---
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Tulis 1 ide yang mau kamu build. Apapun. Se-random apapun." weekId={1} questionId={1} />
+
+<GuidedQuestion client:load prompt="River Crossing — Dari ide itu, tulis: (a) Sisi sini = realita sekarang yang menyakitkan, (b) Sisi sana = dunia ideal setelah app kamu ada. Pakai checklist: SIAPA, APA pain-nya, BERAPA kerugian/frekuensi, OUTCOME terukur." weekId={1} questionId={2} />
+
+<GuidedQuestion client:load prompt="Buka Google AI Studio dan tulis prompt lengkap (pakai formula CONTEXT + BRAND + TASK + FORMAT + CONSTRAINTS) untuk generate landing page produk kamu. Screenshot hasilnya dan simpan di Obsidian vault." weekId={1} questionId={3} />
+
+---
+
+## Post-work
+
+<Checklist client:load weekId={1} items={[
+  "Website live di Cloudflare Pages — URL bisa diakses siapapun",
+  "River Crossing framework tertulis: Sisi Sini + Sisi Sana yang tajam (pakai checklist SIAPA/APA/BERAPA/OUTCOME)",
+  "1 prompt lengkap yang well-structured (pakai formula CONTEXT/BRAND/TASK/FORMAT/CONSTRAINTS)",
+  "1 prototype UI dari Google AI Studio (screenshot disimpan di Obsidian)",
+  "Obsidian vault aktif — catat insight pertama kamu di bootcamp ini",
+]} />
+
+**Output:** Kamu punya website live, paham cara framing masalah yang tajam, bisa bikin prompt yang kontekstual, punya prototype pertama dari AI, dan semua tools sudah setup.

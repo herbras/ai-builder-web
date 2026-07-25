@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import KenalanLayout from '../../components/layout/KenalanLayout.astro';
+
+const { slug } = Astro.params;
+const all = await getCollection('kenalan');
+const entry = all.find((e) => e.id.replace(/\.mdx?$/, '') === slug);
+if (!entry) return new Response('Sesi tidak ditemukan', { status: 404 });
+
+const { Content } = await render(entry);
+const entrySlug = entry.id.replace(/\.mdx?$/, '');
+---
+
+<KenalanLayout
+  sesi={entry.data.sesi}
+  title={entry.data.title}
+  summary={entry.data.summary}
+  durasi={entry.data.durasi}
+  slug={entrySlug}
+  heroImage={entry.data.heroImage}
+>
+  <Content />
+</KenalanLayout>

@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from './LearnShell.astro';
+
+interface Props {
+  judul: string;
+  judulAsli: string;
+  tautan: string;
+  terbit: Date;
+  menitBaca: number;
+  daftarIsi: { teks: string; id: string }[];
+  sebelumnya?: { slug: string; judul: string } | null;
+  berikutnya?: { slug: string; judul: string } | null;
+}
+
+const { judul, judulAsli, tautan, terbit, menitBaca, daftarIsi, sebelumnya, berikutnya } =
+  Astro.props;
+
+const tanggal = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(terbit);
+---
+
+<BaseLayout title={`${judul} — Kabar AI`} description={`Terjemahan Ben's Bites, ${tanggal}.`} noindex>
+  <LearnShell>
+    <main class="flex-1 min-w-0 bg-neutral-50 dark:bg-neutral-950">
+      {/* Ruang bawah menyisakan tempat buat MobileTabBar: tingginya 68px,
+          melayang 8px dari bawah, plus safe area iPhone. Tanpa ini kalimat
+          terakhir tiap layar ketutup bar sepanjang orang menggulir. Bar-nya
+          `lg:hidden`, jadi di desktop ruangnya dikembalikan normal. */}
+      <article
+        class="mx-auto max-w-3xl px-5 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] lg:pt-16 lg:pb-16"
+      >
+        <a
+          href="/kabar"
+          class="group inline-flex items-center gap-2 text-sm font-medium text-neutral-400 transition-colors hover:text-neutral-50"
+        >
+          <svg class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Semua Kabar
+        </a>
+
+        <header class="mb-10 mt-8">
+          <p class="mb-4 text-sm text-neutral-400">
+            <time datetime={terbit.toISOString().slice(0, 10)}>{tanggal}</time>
+            <span class="mx-1.5 text-neutral-600">·</span>
+            {menitBaca} menit baca
+          </p>
+          <h1 class="text-4xl font-semibold leading-[1.08] tracking-tight text-neutral-50 sm:text-5xl">
+            {judul}
+          </h1>
+          <p class="mt-5 text-base text-neutral-400">
+            Terjemahan dari <a href={tautan} rel="noopener noreferrer nofollow" target="_blank" class="text-neutral-300 underline decoration-neutral-700 underline-offset-4 transition-colors hover:text-neutral-50 hover:decoration-neutral-400">{judulAsli}</a> di Ben&rsquo;s Bites.
+          </p>
+        </header>
+
+        {
+          daftarIsi.length > 1 && (
+            <nav
+              class="mb-12 rounded-2xl border border-neutral-800 bg-neutral-900/40 px-5 py-4"
+              aria-labelledby="daftar-isi"
+            >
+              <h2 id="daftar-isi" class="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                Isi edisi ini
+              </h2>
+              <ul class="mt-3 space-y-2">
+                {daftarIsi.map((b) => (
+                  <li>
+                    <a
+                      href={`#${b.id}`}
+                      class="text-[0.9375rem] text-neutral-300 underline-offset-4 transition-colors hover:text-neutral-50 hover:underline"
+                    >
+                      {b.teks}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+
+        {/* Ukuran badan teks dinaikkan dari default prose. Edisi ini dibaca
+            berurutan dari atas ke bawah, bukan dipindai, jadi ukurannya
+            mengikuti kenyamanan baca panjang, bukan kepadatan informasi. */}
+        <div class="prose prose-kabar text-[1.0625rem] sm:text-[1.125rem]">
+          <slot />
+        </div>
+
+        <nav
+          class="mt-16 grid gap-3 border-t border-neutral-800 pt-8 sm:grid-cols-2"
+          aria-label="Navigasi edisi"
+        >
+          {
+            sebelumnya ? (
+              <a
+                href={`/kabar/${sebelumnya.slug}`}
+                class="group rounded-2xl border border-neutral-800 px-4 py-3 transition-colors hover:border-neutral-700 hover:bg-neutral-900/50"
+              >
+                <span class="text-xs text-neutral-500">Edisi sebelumnya</span>
+                <span class="mt-1 block text-sm font-medium text-neutral-200 group-hover:text-neutral-50">
+                  {sebelumnya.judul}
+                </span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            berikutnya && (
+              <a
+                href={`/kabar/${berikutnya.slug}`}
+                class="group rounded-2xl border border-neutral-800 px-4 py-3 text-right transition-colors hover:border-neutral-700 hover:bg-neutral-900/50 sm:col-start-2"
+              >
+                <span class="text-xs text-neutral-500">Edisi berikutnya</span>
+                <span class="mt-1 block text-sm font-medium text-neutral-200 group-hover:text-neutral-50">
+                  {berikutnya.judul}
+                </span>
+              </a>
+            )
+          }
+        </nav>
+      </article>
+    </main>
+  </LearnShell>
+</BaseLayout>
+
+<style is:global>
+  /* Panjang baris dikunci sekitar 72 karakter, di dalam rentang nyaman 65-75.
+     Tanpa ini barisnya jadi ~81 karakter dan mata susah nemu awal baris
+     berikutnya waktu turun.
+
+     Satuannya `em`, BUKAN `ch`. Di font ini glyph "0" lebarnya 13,2px pada
+     teks 18px, jadi `68ch` resolve ke 896px, lebih lebar dari kolomnya sendiri
+     dan sama sekali tidak mengikat. Terukur, bukan dikira-kira. */
+  .prose-kabar p,
+  .prose-kabar li {
+    max-width: 36em;
+  }
+
+  .prose-kabar p {
+    line-height: 1.75;
+  }
+
+  /* Berkasnya punya `# Judul` di badan teks supaya enak dibaca sebagai markdown
+     polos di Obsidian (di sana judul catatan diambil dari nama berkas, yang
+     bentuknya slug bertanggal). Di halaman ini judulnya sudah dirender header,
+     jadi h1 di badan teks tinggal duplikat. Disembunyikan, bukan dihapus dari
+     berkasnya, karena satu berkas melayani dua tempat baca. */
+  .prose-kabar > h1:first-child {
+    display: none;
+  }
+
+  /* Heading section dapat jangkar biar bisa ditaut dari daftar isi, dengan
+     offset supaya judulnya tidak ketutup saat dilompati. */
+  .prose-kabar h2 {
+    scroll-margin-top: 2rem;
+  }
+
+  /* Blockquote di Ben's Bites dipakai buat mengutip orang, bukan buat menegaskan.
+     Jadi dibedakan sebagai kutipan, bukan sebagai kotak peringatan. */
+  .prose-kabar blockquote {
+    font-style: normal;
+    color: var(--color-neutral-300);
+  }
+
+  .prose-kabar blockquote em {
+    display: block;
+    margin-top: 0.5rem;
+    font-style: normal;
+    font-size: 0.875rem;
+    color: var(--color-neutral-500);
+  }
+
+  /* Daftar tautan cepat isinya puluhan baris pendek. Jarak antarbaris
+     dilebarkan supaya tiap butir terbaca sebagai satu satuan. */
+  .prose-kabar ul li {
+    margin-bottom: 0.625rem;
+  }
+
+  /* Gambar dari Substack lebarnya beragam. Disamakan supaya tidak ada yang
+     meloncat keluar kolom. */
+  .prose-kabar img {
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-neutral-800);
+  }
+
+  /* Catatan kaki terjemahan: dibedakan dari badan teks, tapi tetap terbaca. */
+  .prose-kabar hr + p em {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-neutral-500);
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import SesiLayout from '../../components/layout/SesiLayout.astro';
+
+const { slug } = Astro.params;
+const all = await getCollection('sesi');
+const entry = all.find((e) => e.id.replace(/\.mdx?$/, '') === slug);
+if (!entry) return new Response('Sesi tidak ditemukan', { status: 404 });
+
+const { Content } = await render(entry);
+const entrySlug = entry.id.replace(/\.mdx?$/, '');
+---
+
+<SesiLayout
+  sesi={entry.data.sesi}
+  title={entry.data.title}
+  bagian={entry.data.bagian}
+  summary={entry.data.summary}
+  hasSlides={entry.data.hasSlides}
+  videoUrl={entry.data.videoUrl}
+  heroImage={entry.data.heroImage}
+  isNew={entry.data.isNew}
+  required={entry.data.required}
+  slug={entrySlug}
+>
+  <Content />
+</SesiLayout>

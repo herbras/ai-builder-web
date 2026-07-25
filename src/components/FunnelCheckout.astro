@@ -1,0 +1,108 @@
+---
+// Founderplus checkout handler. Any element with [data-product-slug] +
+// [data-product-type] becomes a buy button: fetches the product via the
+// same-origin proxy (/api/products/<slug>) then redirects to academy /payment.
+// Same behavior as the legacy cdn funnel-tracker, minus the CORS problem.
+---
+<script is:inline>
+  (function () {
+    var ACADEMY = 'https://academy.founderplus.id';
+    var TYPE_MAP = {
+      course:               { id: 0, value: 'course',               title: 'Course' },
+      event:                { id: 1, value: 'event',                title: 'Event' },
+      learningPath:         { id: 3, value: 'learningPath',         title: 'Learning Program' },
+      subscriptionPackage:  { id: 4, value: 'subscriptionPackage',  title: 'Subscription Package' },
+      mentoring:            { id: 5, value: 'mentoring',            title: 'Mentoring' },
+      customProduct:        { id: 6, value: 'customProduct',        title: 'Custom Product' },
+    };
+
+    function getStoredUTM() {
+      try {
+        var raw = sessionStorage.getItem('fp_utm');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var utmKeys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'];
+      var captured = {};
+      var anyUtm = false;
+      utmKeys.forEach(function (k) {
+        var v = params.get(k);
+        if (v) { captured[k] = v; anyUtm = true; }
+      });
+      if (anyUtm) sessionStorage.setItem('fp_utm', JSON.stringify(captured));
+    } catch (e) { /* ignore */ }
+
+    async function handleClick(el) {
+      var slug = el.getAttribute('data-product-slug');
+      var typeKey = el.getAttribute('data-product-type') || 'customProduct';
+      var typeConfig = TYPE_MAP[typeKey] || TYPE_MAP.customProduct;
+      if (!slug) return;
+
+      var originalText = el.innerHTML;
+      var originalDisabled = el.disabled;
+      el.disabled = true;
+      el.style.opacity = '0.6';
+      el.style.cursor = 'wait';
+
+      try {
+        var res = await fetch('/api/products/' + encodeURIComponent(slug), {
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error('fetch failed: ' + res.status);
+        var json = await res.json();
+        var data = (json && json.payload) || (json && json.data) || json;
+        if (!data) throw new Error('empty product data');
+
+        var payload = {
+          uuid: data.uuid || data.id,
+          title: data.title || data.name,
+          price: data.sell_price || data.price || data.ticket_price || 0,
+          productType: { id: typeConfig.id, value: typeConfig.value, title: typeConfig.title },
+          slug: slug,
+          source: 'funnel-landing',
+          utm: getStoredUTM(),
+          referrer: document.referrer || null,
+          landingPage: window.location.href,
+          timestamp: Date.now(),
+        };
+
+        window.location.href = ACADEMY + '/payment?data=' + encodeURIComponent(JSON.stringify(payload));
+      } catch (err) {
+        console.error('[funnel] purchase error:', err);
+        window.location.href = ACADEMY + '/p/' + slug;
+      } finally {
+        setTimeout(function () {
+          el.disabled = originalDisabled;
+          el.style.opacity = '';
+          el.style.cursor = '';
+          el.innerHTML = originalText;
+        }, 1500);
+      }
+    }
+
+    function attach() {
+      var nodes = document.querySelectorAll('[data-product-slug]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (el.dataset.fpAttached === '1') continue;
+        el.dataset.fpAttached = '1';
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          handleClick(e.currentTarget);
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', attach);
+    } else {
+      attach();
+    }
+    var mo = new MutationObserver(attach);
+    mo.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('astro:page-load', attach);
+  })();
+</script>

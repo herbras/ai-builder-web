@@ -1,0 +1,29 @@
+---
+// SSR (no prerender) so the login gate applies — members only. Resolve the
+// article by slug at request time instead of getStaticPaths. Dynamic routes
+// need this explicit flag (or a getStaticPaths) — Astro errors otherwise.
+export const prerender = false;
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../components/layout/ArticleLayout.astro';
+import Exhibit from '../../components/story/Exhibit.astro';
+import Callout from '../../components/story/Callout.astro';
+import Figure from '../../components/story/Figure.astro';
+import PullQuote from '../../components/story/PullQuote.astro';
+import Sidenote from '../../components/story/Sidenote.astro';
+
+const { slug } = Astro.params;
+const articles = await getCollection('articles');
+const entry = articles.find((e) => e.id.replace(/\.mdx?$/, '') === slug);
+if (!entry) return Astro.redirect('/artikel');
+const { Content } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  week={entry.data.week}
+  category={entry.data.category}
+  readingTime={entry.data.readingTime}
+>
+  <Content components={{ Exhibit, Callout, Figure, PullQuote, Sidenote }} />
+</ArticleLayout>

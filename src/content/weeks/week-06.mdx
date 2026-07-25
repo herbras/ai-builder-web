@@ -1,0 +1,70 @@
+---
+week: 6
+title: "API & Integrasi via Cloudflare Workers"
+phase: "build"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import APIRequest from '../../components/motion/APIRequest';
+
+![API & integrasi — dua sistem saling oper data.](/lessons/week/week-06.svg)
+
+
+## Objectives
+
+- REST API fundamentals
+- Integrasi external services (email, WhatsApp, analytics)
+- Webhook receiver implementation
+- Backend di edge (Cloudflare Workers)
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "REST API — request-response pattern", format: "Artikel", duration: "15 min" },
+  { title: "Third-party API — leverage layanan yang sudah ada", format: "Artikel", duration: "10 min" },
+  { title: "Webhook — auto-notify antar sistem", format: "Artikel", duration: "10 min" },
+  { title: "Workers sebagai API layer", format: "Artikel", duration: "10 min" },
+]} />
+
+## Konsep: API Request & Response
+
+<APIRequest client:visible />
+
+API itu seperti **pelayan restoran digital**:
+1. **Browser** (tamu) minta sesuatu → "Saya mau data user"
+2. **Request** terbang ke **Workers** (pelayan di edge)
+3. Workers proses atau forward ke **External API** (dapur spesialis)
+4. **Response** balik ke browser → data ditampilkan
+
+**Webhook** = kebalikan. External service yang menghubungi kamu duluan. Seperti kurir yang datang tanpa kamu pesan — karena ada event (payment berhasil, message masuk, dll).
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "API routes di Cloudflare Workers" },
+  { time: "15-35 min", activity: "Integrasi 1 external service (email/WA/analytics)" },
+  { time: "35-55 min", activity: "Webhook receiver implementation" },
+  { time: "55-75 min", activity: "Error handling & logging production" },
+  { time: "75-90 min", activity: "CORS handling" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Pikirin 1 integrasi yang bakal berguna buat project kamu (email, WA, payment, analytics). Kenapa yang itu? Apa yang berubah buat user?" weekId={6} questionId={1} />
+
+<GuidedQuestion client:load prompt="Webhook vs polling — jelaskan pakai analogi sehari-hari. (Hint: nunggu paket datang)" weekId={6} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={6} items={[
+  "App terhubung external services — backend di edge",
+  "Semua API keys di environment variables, BUKAN di code",
+  "Product docs — update: integrasi apa, endpoint mana, secret di mana",
+]} />
+
+**Output:** App terhubung ke external services. Production-ready error handling. API keys secure.

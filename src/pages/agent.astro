@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LearnShell from '../components/layout/LearnShell.astro';
+import AtmosphericHero from '../components/layout/AtmosphericHero.astro';
+import AgentFlow from '../components/interactive/AgentFlow.tsx';
+
+const HERO_IMAGE = 'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/7f78131e-65e9-49b2-aa1f-ccc33e28df9f_800w.webp';
+---
+
+<BaseLayout
+  title="agent.md — Desain tim AI lo"
+  description="Bayangkan lo mau hire tim AI. Manager + Spesialis. 5 area per agent. Output markdown yang siap di-share atau di-paste ke Anthropic Managed Agents."
+  preloadImage={HERO_IMAGE}
+>
+  <LearnShell>
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <AtmosphericHero src={HERO_IMAGE} />
+
+    <div class="relative mx-auto max-w-3xl px-4 py-16 lg:px-8 lg:py-24">
+      <div class="mb-12 animate-fade-in-up">
+        <div class="mark-row mb-4">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Tugas 2 · agent.md</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.02] mb-5">
+          Desain tim AI lo.<br />
+          <span class="text-neutral-400 dark:text-neutral-500">Manager + Spesialis. 5 area per agent.</span>
+        </h1>
+        <p class="text-lg text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl">
+          Bayangkan lo mau hire tim — tapi tim-nya AI. Bareng AI, kita gali profile tiap agent
+          biar nggak generik. Pulang bawa <code class="text-base bg-neutral-200 dark:bg-neutral-800 px-1.5 py-0.5 rounded">agent.md</code> yang siap
+          di-paste ke Claude / ChatGPT / Anthropic Managed Agents.
+        </p>
+      </div>
+
+      <AgentFlow client:load />
+
+      <div class="mt-16 pt-10 border-t border-neutral-200 dark:border-neutral-800 text-center">
+        <a
+          href="/"
+          class="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
+        >
+          <svg class="w-3 h-3 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Dashboard
+        </a>
+      </div>
+    </div>
+  </main>
+</LearnShell>
+</BaseLayout>

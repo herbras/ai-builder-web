@@ -1,0 +1,75 @@
+---
+week: 10
+title: "Production Ready, Marketing & Launch"
+phase: "launch"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import DeployPipeline from '../../components/motion/DeployPipeline';
+
+![Production ready, marketing, dan hari peluncuran.](/lessons/week/week-10.svg)
+
+
+## Objectives
+
+- Production deployment
+- Security checklist
+- Marketing campaign via 9 Pola Mutasi
+- Soft launch ke beta users
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Dev vs production environment", format: "Artikel", duration: "15 min" },
+  { title: "Security checklist go-live", format: "Artikel", duration: "15 min" },
+  { title: "Growth funnel — acquisition → activation → retention", format: "Artikel", duration: "15 min" },
+  { title: "9 Pola Mutasi untuk marketing", format: "Artikel", duration: "15 min" },
+]} />
+
+## Konsep: Deploy Pipeline
+
+<DeployPipeline client:visible />
+
+Dari code di laptop sampai live di internet:
+1. **Push** — Code dari laptop ke GitHub
+2. **Build** — Cloudflare Pages detect perubahan, build project
+3. **Deploy** — Output di-deploy ke CDN global
+4. **Live** — Website accessible dari mana saja di dunia
+
+> Setiap push = auto-deploy. Makanya penting: test dulu sebelum push!
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "Production env di Cloudflare" },
+  { time: "15-30 min", activity: "Error logging & monitoring (Sentry, Cloudflare Analytics)" },
+  { time: "30-45 min", activity: "Custom domain + SSL check" },
+  { time: "45-60 min", activity: "Marketing landing page" },
+  { time: "60-75 min", activity: "9 Pola Mutasi brainstorm — marketing campaign kreatif" },
+  { time: "75-90 min", activity: "Soft launch ke 10-20 beta users + setup analytics" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Baca ulang catatan framing W1. Apakah app yang kamu build masih menjawab masalah yang sama? Apa yang bergeser?" weekId={10} questionId={1} />
+
+<GuidedQuestion client:load prompt="Gimana 10 orang pertama nemuin app kamu? Tulis 3 channel konkret (bukan 'social media', tapi 'post di grup Telegram X')." weekId={10} questionId={2} />
+
+<GuidedQuestion client:load prompt="Apply 3 Pola Mutasi ke marketing. Contoh: Reverse (user jadi marketer), Proliferate (1 konten → 5 format)." weekId={10} questionId={3} />
+
+## Post-work
+
+<Checklist client:load weekId={10} items={[
+  "Production-ready + marketing page live",
+  "Soft launch started — 10-20 beta users",
+  "Marketing plan dari 9 Pola Mutasi brainstorm",
+  "TARGET: First paying customer sebelum Demo Day!",
+  "Product docs — full: architecture, deployment, marketing plan",
+]} />
+
+**Output:** MLP → MAP transition. App live dengan real users. Production-ready. Marketing campaign active.

@@ -1,0 +1,76 @@
+---
+week: 7
+title: "AI-Powered Features + 9 Pola Mutasi"
+phase: "build"
+estimatedTime: "1 jam"
+preworkTime: "45 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+
+![Fitur ber-AI dan 9 pola mutasi.](/lessons/week/week-07.svg)
+
+
+## Objectives
+
+- Kapan AI perlu vs over-engineering trap
+- Build fitur AI yang genuinely solve masalah
+- Cost management & optimization
+- **9 Pola Mutasi untuk ideation fitur AI**
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Kapan AI perlu vs over-engineering trap", format: "Artikel", duration: "15 min" },
+  { title: "AI API landscape — OpenAI, Anthropic, Google", format: "Artikel", duration: "20 min" },
+  { title: "Prompt engineering production ≠ playground", format: "Artikel", duration: "15 min" },
+  { title: "Cost management — estimasi biaya AI per user", format: "Artikel", duration: "15 min" },
+  { title: "9 Pola Mutasi Kreativitas (Eisuke Tachikawa)", format: "Artikel", duration: "25 min" },
+]} />
+
+## Konsep: 9 Pola Mutasi
+
+9 pola perubahan untuk unlock ide — dari desainer Jepang Eisuke Tachikawa:
+
+| # | Pola | Definisi | Contoh AI Feature |
+|---|------|----------|-------------------|
+| 1 | **Variate** | Buat variasi | Landing page A/B via AI |
+| 2 | **Disappear** | Hilangkan elemen | App tanpa manual input — AI auto-fill |
+| 3 | **Integrate** | Gabungkan dua hal | Chat + payment dalam 1 flow |
+| 4 | **Reverse** | Balik prosesnya | AI yang tanya ke user, bukan sebaliknya |
+| 5 | **Separate** | Pisahkan | Content generation terpisah dari publishing |
+| 6 | **Substitute** | Ganti | Form → chatbot AI |
+| 7 | **Assimilate** | Anggap X = Y | "App = personal assistant" |
+| 8 | **Transit** | Transisi state | Free → trial → paid (AI-driven upsell) |
+| 9 | **Proliferate** | Perbanyak | 1 fitur → multi-niche template |
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-20 min", activity: "9 Pola Mutasi brainstorm — apply ke app peserta" },
+  { time: "20-40 min", activity: "AI API via Workers (proxy pattern — key hidden)" },
+  { time: "40-60 min", activity: "Build: chatbot / content gen / analyzer / recommender" },
+  { time: "60-75 min", activity: "Streaming responses untuk UX smooth" },
+  { time: "75-90 min", activity: "Caching & rate limiting hemat biaya" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Fitur AI apa yang benar-benar SOLVE masalah di project kamu? Bukan 'karena bisa' — tapi 'karena tanpa ini, masalah user nggak terselesaikan'." weekId={7} questionId={1} />
+
+<GuidedQuestion client:load prompt="Estimasi kasar — 100 user aktif per hari, berapa kali trigger AI? Berapa biayanya per bulan?" weekId={7} questionId={2} />
+
+<GuidedQuestion client:load prompt="Apply 3 Pola Mutasi yang paling relevan. Ide fitur AI apa yang muncul? Mana yang genuinely useful vs gimmick?" weekId={7} questionId={3} />
+
+## Post-work
+
+<Checklist client:load weekId={7} items={[
+  "Transisi MVP → MLP: App punya fitur AI yang solve real problems",
+  "Cost estimation documented — biaya AI per user per bulan",
+  "Product docs — AI feature: API pilihan, why, cost, streaming implementation",
+]} />
+
+**Output:** App dengan AI features yang solve real problems. Cost-aware. MLP transition begins.

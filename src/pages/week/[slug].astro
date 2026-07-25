@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import WeekLayout from '../../components/layout/WeekLayout.astro';
+
+const { slug } = Astro.params;
+const all = await getCollection('weeks');
+const entry = all.find((e) => e.id.replace(/\.mdx?$/, '') === slug);
+if (!entry) return new Response('Minggu tidak ditemukan', { status: 404 });
+
+const { Content } = await render(entry);
+---
+
+<WeekLayout
+  week={entry.data.week}
+  title={entry.data.title}
+  phase={entry.data.phase}
+  estimatedTime={entry.data.estimatedTime}
+  preworkTime={entry.data.preworkTime}
+>
+  <Content />
+</WeekLayout>

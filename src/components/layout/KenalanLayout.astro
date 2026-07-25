@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from './LearnShell.astro';
+import LessonTracker from '../lxp/LessonTracker.tsx';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  sesi: number;
+  title: string;
+  summary: string;
+  durasi: string;
+  slug: string;
+  heroImage?: string;
+}
+
+const { sesi, title, summary, durasi, slug, heroImage } = Astro.props;
+const sesiNum = String(sesi).padStart(2, '0');
+const resolvedHero = heroImage || `/kenalan/sesi-${sesiNum}.webp`;
+
+const all = await getCollection('kenalan');
+const sorted = all
+  .map((e) => ({ sesi: e.data.sesi, slug: e.id.replace(/\.mdx?$/, ''), title: e.data.title }))
+  .sort((a, b) => a.sesi - b.sesi);
+const idx = sorted.findIndex((e) => e.sesi === sesi);
+const prev = idx > 0 ? sorted[idx - 1] : null;
+const next = idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null;
+---
+
+<BaseLayout title={`Sesi ${sesi}: ${title} — Kenalan sama AI`} description={summary}>
+  <LearnShell>
+  <LessonTracker client:load type="Kenalan" title={`Sesi ${sesiNum}: ${title}`} href={Astro.url.pathname} />
+  <main class="flex-1 min-w-0">
+    <div class="mx-auto max-w-3xl px-4 py-8 lg:px-8">
+      <!-- Back link -->
+      <div class="mb-6 animate-fade-in-up">
+        <a
+          href="/kenalan"
+          class="group inline-flex items-center gap-2 text-sm font-medium text-neutral-500 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+        >
+          <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Daftar Sesi
+        </a>
+      </div>
+
+      <!-- Hero illustration -->
+      <div class="mb-6 animate-fade-in-up" style="animation-delay: 20ms;">
+        <div class="rounded-2xl overflow-hidden bg-neutral-950 border border-neutral-200/70 dark:border-neutral-800/80" style="max-height: 280px;">
+          <img
+            src={resolvedHero}
+            alt={`Ilustrasi Sesi ${sesiNum}: ${title}`}
+            loading="eager"
+            decoding="async"
+            class="w-full h-full object-cover"
+            style="max-height: 280px;"
+            onerror="this.style.display='none'; this.parentElement.style.display='none';"
+          />
+        </div>
+      </div>
+
+      <!-- Sesi header -->
+      <div class="mb-8 animate-fade-in-up" style="animation-delay: 40ms;">
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <span class="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] border border-amber-300/70 dark:border-amber-700/70 text-amber-700 dark:text-amber-300 bg-amber-50/50 dark:bg-amber-950/30">
+            Kenalan sama AI
+          </span>
+          <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-400 font-mono">
+            Sesi {sesiNum} · {durasi}
+          </span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-semibold text-neutral-900 dark:text-neutral-100 tracking-tight leading-tight">
+          {title}
+        </h1>
+        <p class="mt-3 text-base text-neutral-500 dark:text-neutral-300 leading-relaxed">
+          {summary}
+        </p>
+      </div>
+
+      <!-- Content -->
+      <div class="prose animate-fade-in-up" style="animation-delay: 80ms;">
+        <slot />
+      </div>
+
+      <!-- Navigation -->
+      <nav class="mt-12 flex items-center justify-between border-t border-neutral-200/70 dark:border-neutral-800/80 pt-6 gap-4 animate-fade-in-up" style="animation-delay: 120ms;" aria-label="Navigasi sesi">
+        {prev ? (
+          <a
+            href={`/kenalan/${prev.slug}`}
+            class="group flex flex-col items-start gap-1 text-sm text-neutral-500 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors min-w-0 flex-1"
+          >
+            <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-400 font-mono">← Sesi {String(prev.sesi).padStart(2, '0')}</span>
+            <span class="font-medium truncate w-full">{prev.title}</span>
+          </a>
+        ) : <div class="flex-1" />}
+
+        <a href="/kenalan" class="inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors" title="Semua sesi" aria-label="Semua sesi">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+          </svg>
+        </a>
+
+        {next ? (
+          <a
+            href={`/kenalan/${next.slug}`}
+            class="group flex flex-col items-end gap-1 text-sm text-neutral-500 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors min-w-0 flex-1 text-right"
+          >
+            <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-400 dark:text-neutral-400 font-mono">Sesi {String(next.sesi).padStart(2, '0')} →</span>
+            <span class="font-medium truncate w-full">{next.title}</span>
+          </a>
+        ) : <div class="flex-1" />}
+      </nav>
+    </div>
+  </main>
+  </LearnShell>
+</BaseLayout>

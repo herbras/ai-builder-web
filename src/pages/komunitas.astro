@@ -1,0 +1,117 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import AtmosphericHero from '../components/layout/AtmosphericHero.astro';
+import { WHATSAPP_COMMUNITY_URL } from '../data/kelas';
+import SiteFooter from '../components/lxp/SiteFooter.astro';
+
+const HERO_IMAGE = 'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/d14dc069-558a-4c51-8aad-5cc237f9b61d_800w.jpg';
+
+const BENEFITS = [
+  { tag: 'Tanya kapan aja', text: 'Mentok pas praktek? Lempar ke grup. Ada yang bantu — sesama member atau tim, nggak nunggu lama.' },
+  { tag: 'Kasus nyata', text: 'Sharing prompt, workflow, dan hasil beneran dari anggota lain. Belajar dari yang udah jalan, bukan teori.' },
+  { tag: 'Update duluan', text: 'Kelas baru, tools baru, dan tips kebagian di sini dulu sebelum di tempat lain.' },
+  { tag: 'Gratis selamanya', text: 'Gabung komunitas gratis. Plus akses kelas #AIforEveryone tanpa biaya, tanpa syarat.' },
+];
+
+const HOUSE_RULES = [
+  'Saling bantu, no flexing, no spam.',
+  'Pakai bahasa yang enak — kita di sini buat belajar bareng.',
+  'Share progress kamu, sekecil apapun. Itu bikin yang lain ikut gerak.',
+];
+---
+
+<BaseLayout title="Komunitas — Bareng Ibrahim" description="Belajar AI bareng, nggak sendirian. Gabung komunitas WhatsApp gratis." preloadImage={HERO_IMAGE}>
+  <Header />
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <AtmosphericHero src={HERO_IMAGE} height="70vh" />
+
+    <div class="relative mx-auto max-w-3xl px-6 py-16 lg:py-24">
+      <!-- Hero -->
+      <div class="mb-12 animate-fade-in-up">
+        <div class="mark-row mb-4">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Komunitas · #AIforEveryone</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.03] mb-5">
+          Belajar AI bareng.<br />
+          <span class="text-neutral-400 dark:text-neutral-500">Nggak sendirian.</span>
+        </h1>
+        <p class="text-lg text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl mb-8">
+          Tempat nanya, sharing, dan gerak bareng orang-orang yang lagi belajar pakai AI buat kerjaan & bisnisnya. Gratis, santai, tapi beneran ngebantu.
+        </p>
+        <a
+          href={WHATSAPP_COMMUNITY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl text-base font-semibold bg-brand-500 text-white shadow-sm shadow-brand-500/30 hover:opacity-90 transition-opacity focus:outline-none focus:ring-4 focus:ring-brand-500/30"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.69 8.24-8.23 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.48-1.38-1.73-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+          Gabung grup WhatsApp
+        </a>
+        <p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">Gratis. Langsung diarahkan ke grup WhatsApp.</p>
+      </div>
+
+      <!-- Benefits -->
+      <section class="mb-16">
+        <div class="mark-row mb-5">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Kenapa gabung</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {BENEFITS.map((b) => (
+            <div class="card-interactive rounded-2xl bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 p-6">
+              <div class="mark-row mb-2">
+                <span class="mark-dot"></span>
+                <span class="mark-label">{b.tag}</span>
+              </div>
+              <p class="text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">{b.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- House rules -->
+      <section class="mb-16">
+        <div class="mark-row mb-5">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Aturan main</span>
+        </div>
+        <ul class="space-y-3">
+          {HOUSE_RULES.map((r) => (
+            <li class="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
+              <span class="mt-1.5 inline-block w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"></span>
+              {r}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 px-8 pb-52 pt-10 text-center sm:min-h-80 sm:py-12 sm:pl-64 sm:pr-12 sm:text-left">
+        <img src="/images/ibrahim/celebrate.webp" alt="Ibrahim merayakan progres belajar bersama komunitas" width="499" height="515" loading="lazy" class="pointer-events-none absolute -bottom-10 left-1/2 w-52 -translate-x-1/2 select-none drop-shadow-xl sm:-bottom-16 sm:left-4 sm:w-64 sm:translate-x-0" />
+        <div class="relative z-10">
+          <h2 class="mb-3 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+            Satu langkah kecil, mulai hari ini.
+          </h2>
+          <p class="mx-auto mb-7 max-w-md text-base leading-relaxed text-white/85 sm:mx-0">
+            Daftar sekali, akses kelas gratis selamanya — plus temen-temen yang gerak bareng kamu.
+          </p>
+          <a
+            href={WHATSAPP_COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-base font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:ring-4 focus-visible:ring-white/40"
+          >
+            Gabung sekarang — gratis
+          </a>
+        </div>
+      </section>
+
+    </div>
+
+    <SiteFooter />
+  </main>
+</BaseLayout>

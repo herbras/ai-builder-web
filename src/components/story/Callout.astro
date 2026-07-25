@@ -1,0 +1,18 @@
+---
+// Callout — highlighted aside for a key point. variant: info|tip|warn.
+interface Props {
+  variant?: 'info' | 'tip' | 'warn';
+  title?: string;
+}
+const { variant = 'info', title } = Astro.props;
+const tone =
+  variant === 'warn'
+    ? 'border-amber-400 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-500/10'
+    : 'border-brand-500 bg-brand-50/60 dark:border-brand-500/40 dark:bg-brand-500/10';
+---
+<aside class={`not-prose my-7 rounded-xl border-l-4 ${tone} p-5`}>
+  {title && <p class="mb-1.5 font-semibold text-neutral-900 dark:text-neutral-50">{title}</p>}
+  <div class="text-neutral-700 leading-relaxed dark:text-neutral-200 [&>p]:m-0 [&>p+p]:mt-3">
+    <slot />
+  </div>
+</aside>

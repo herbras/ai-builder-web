@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiga Building Block: Skill, Workflow, Agent — AI Builder bareng Ibrahim</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+      --bg-page: #1A1A1A;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes strokeDraw {
+      from { stroke-dashoffset: 600; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.08; }
+      50% { opacity: 0.14; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes stackUp1 {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stackUp2 {
+      0%, 20% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stackUp3 {
+      0%, 40% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-active .anim-fade { animation: fadeIn 0.6s ease-out both; }
+    .slide-active .anim-fade-d1 { animation: fadeIn 0.6s 0.15s ease-out both; }
+    .slide-active .anim-fade-d2 { animation: fadeIn 0.6s 0.3s ease-out both; }
+    .slide-active .anim-fade-d3 { animation: fadeIn 0.6s 0.45s ease-out both; }
+    .slide-active .anim-left { animation: fadeInLeft 0.6s ease-out both; }
+    .slide-active .anim-right { animation: fadeInRight 0.6s 0.2s ease-out both; }
+    .slide-active .anim-draw { animation: strokeDraw 1.5s ease-out both; }
+    .slide-active .anim-float { animation: floatUp 3s ease-in-out infinite; }
+    .slide-active .anim-pulse { animation: pulse 3s ease-in-out infinite; }
+    .slide-active .anim-scale { animation: scaleIn 0.5s ease-out both; }
+    .slide-active .anim-stack1 { animation: stackUp1 0.7s ease-out both; }
+    .slide-active .anim-stack2 { animation: stackUp2 0.9s ease-out both; }
+    .slide-active .anim-stack3 { animation: stackUp3 1.1s ease-out both; }
+  /* Fullscreen mode */
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 1 — Tiga Building Block</span>
+    <span id="slideCounter" style="font-size:10px;font-weight:500;color:var(--text-muted);">1 / 7</span>
+  </div>
+
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.08em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 07</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;">PENGENALAN AGENTIC AI &mdash; SESI 1</span>
+            <h1 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:40px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:75%;">Tiga Building Block: Skill, Workflow, Agent</h1>
+            <div class="anim-fade-d2" style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p class="anim-fade-d3" style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;">Fondasi memahami AI yang bisa bertindak &mdash; April 2026</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Analogi Karyawan Baru -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:50% 50%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 07</span>
+          <svg width="50" height="50" viewBox="0 0 50 50" style="position:absolute;top:32px;left:56px;opacity:0.1;">
+            <path d="M0 35 L0 0 L35 0" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          </svg>
+          <div style="padding:48px 24px 48px 56px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">ANALOGI</span>
+            <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:30px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Bayangkan Merekrut Karyawan Baru</h2>
+            <div class="anim-fade-d1" style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:15px;font-weight:400;line-height:1.7;color:var(--text-mid);">Ada tiga hal yang kamu berikan ke karyawan baru. Ketiganya saling melengkapi, bukan pilihan salah satu.</p>
+          </div>
+          <div style="padding:48px 56px 48px 24px;display:flex;align-items:center;justify-content:center;">
+            <!-- Person/Avatar illustration -->
+            <svg class="anim-right" width="200" height="200" viewBox="0 0 80 80">
+              <circle cx="40" cy="28" r="16" fill="var(--primary)" opacity="0.15"/>
+              <circle cx="40" cy="28" r="16" fill="none" stroke="var(--primary)" stroke-width="1.5"/>
+              <path d="M12 72 C12 54 28 44 40 44 C52 44 68 54 68 72" fill="var(--primary)" opacity="0.1"/>
+              <path d="M12 72 C12 54 28 44 40 44 C52 44 68 54 68 72" fill="none" stroke="var(--primary)" stroke-width="1.5"/>
+              <!-- book icon near head -->
+              <rect x="54" y="10" width="14" height="10" rx="1.5" fill="none" stroke="var(--secondary)" stroke-width="1.2"/>
+              <line x1="61" y1="10" x2="61" y2="20" stroke="var(--secondary)" stroke-width="1"/>
+              <!-- gear icon -->
+              <circle cx="14" cy="14" r="7" fill="none" stroke="var(--primary-light)" stroke-width="1.2"/>
+              <circle cx="14" cy="14" r="3" fill="var(--primary-light)" opacity="0.2"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: Tiga Konsep (Cards) -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 07</span>
+          <div style="margin-bottom:28px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">TIGA BUILDING BLOCK</span>
+            <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Skill, Workflow, Agent</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;">
+            <!-- Skill card -->
+            <div class="anim-stack1" style="background:var(--bg);border-radius:8px;padding:24px;border-top:3px solid var(--primary);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                <span style="color:var(--primary);width:28px;height:28px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:16px;font-weight:700;color:var(--text);">Skill</span>
+              </div>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary);display:block;margin-bottom:6px;">Buku Panduan Kerja</span>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.6;">Pengetahuan dan prosedur spesifik untuk satu domain tertentu.</span>
+            </div>
+            <!-- Workflow card -->
+            <div class="anim-stack2" style="background:var(--bg);border-radius:8px;padding:24px;border-top:3px solid var(--secondary);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                <span style="color:var(--secondary);width:28px;height:28px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:16px;font-weight:700;color:var(--text);">Workflow</span>
+              </div>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--secondary);display:block;margin-bottom:6px;">SOP (Standard Operating Procedure)</span>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.6;">Urutan langkah pasti: &ldquo;kalau X, lakukan Y lalu Z.&rdquo;</span>
+            </div>
+            <!-- Agent card -->
+            <div class="anim-stack3" style="background:var(--bg);border-radius:8px;padding:24px;border-top:3px solid var(--primary-deep);">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                <span style="color:var(--primary-deep);width:28px;height:28px;display:inline-flex;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span style="font-family:var(--font-primary);font-size:16px;font-weight:700;color:var(--text);">Agent</span>
+              </div>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:600;color:var(--primary-deep);display:block;margin-bottom:6px;">Karyawan Itu Sendiri</span>
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.6;">Entitas yang punya skill, ikut workflow, dan bisa memutuskan sendiri langkah selanjutnya.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Berlapis, Bukan Alternatif -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:48% 52%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 07</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">KONSEP INTI</span>
+            <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Berlapis, Bukan Alternatif</h2>
+            <div class="anim-fade-d1" style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:15px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:16px;">Ketiganya bukan pilihan &mdash; mereka saling melengkapi dalam lapisan yang membangun satu sama lain.</p>
+            <div class="anim-fade-d3" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--secondary);width:18px;height:18px;display:inline-flex;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Agent <strong>memiliki</strong> skill</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:var(--secondary);width:18px;height:18px;display:inline-flex;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                <span style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);">Agent <strong>menjalankan</strong> workflow</span>
+              </div>
+            </div>
+          </div>
+          <!-- Layered stacking SVG diagram -->
+          <div style="padding:48px 56px 48px 24px;display:flex;align-items:center;justify-content:center;">
+            <svg class="anim-scale" width="340" height="360" viewBox="0 0 340 360">
+              <!-- Layer 1: Skill (bottom) -->
+              <g class="anim-stack1">
+                <rect x="60" y="240" width="220" height="70" rx="8" fill="var(--primary)" opacity="0.12" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="170" y="268" text-anchor="middle" font-family="var(--font-primary)" font-size="14" font-weight="700" fill="var(--primary)">SKILL</text>
+                <text x="170" y="290" text-anchor="middle" font-family="var(--font-primary)" font-size="11" fill="var(--text-muted)">Buku panduan kerja</text>
+                <!-- Book icon -->
+                <rect x="28" y="258" width="20" height="14" rx="2" fill="none" stroke="var(--primary)" stroke-width="1.2"/>
+                <line x1="38" y1="258" x2="38" y2="272" stroke="var(--primary)" stroke-width="1"/>
+              </g>
+              <!-- Layer 2: Workflow (middle) -->
+              <g class="anim-stack2">
+                <rect x="60" y="150" width="220" height="70" rx="8" fill="var(--secondary)" opacity="0.12" stroke="var(--secondary)" stroke-width="1.5"/>
+                <text x="170" y="178" text-anchor="middle" font-family="var(--font-primary)" font-size="14" font-weight="700" fill="#059669">WORKFLOW</text>
+                <text x="170" y="200" text-anchor="middle" font-family="var(--font-primary)" font-size="11" fill="var(--text-muted)">SOP terstruktur</text>
+                <!-- Zap icon -->
+                <polygon points="30,165 22,180 28,180 26,195 34,178 28,178" fill="none" stroke="var(--secondary)" stroke-width="1.2" stroke-linejoin="round"/>
+              </g>
+              <!-- Layer 3: Agent (top) -->
+              <g class="anim-stack3">
+                <rect x="60" y="60" width="220" height="70" rx="8" fill="var(--primary-deep)" opacity="0.15" stroke="var(--primary-deep)" stroke-width="1.5"/>
+                <text x="170" y="88" text-anchor="middle" font-family="var(--font-primary)" font-size="14" font-weight="700" fill="var(--primary-deep)">AGENT</text>
+                <text x="170" y="110" text-anchor="middle" font-family="var(--font-primary)" font-size="11" fill="var(--text-muted)">Karyawan itu sendiri</text>
+                <!-- Person icon -->
+                <circle cx="28" cy="82" r="6" fill="none" stroke="var(--primary-deep)" stroke-width="1.2"/>
+                <path d="M18 106 C18 96 22 92 28 92 C34 92 38 96 38 106" fill="none" stroke="var(--primary-deep)" stroke-width="1.2"/>
+              </g>
+              <!-- Connecting arrows -->
+              <g class="anim-fade-d3">
+                <path d="M170 130 L170 150" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowDown)"/>
+                <path d="M170 220 L170 240" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowDown)"/>
+                <text x="200" y="143" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">menjalankan</text>
+                <text x="200" y="233" font-family="var(--font-primary)" font-size="10" fill="var(--text-muted)">memiliki</text>
+              </g>
+              <defs>
+                <marker id="arrowDown" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1 1 L4 6 L7 1" fill="none" stroke="var(--text-muted)" stroke-width="1.2"/></marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: Hubungan Ketiganya (Detail) -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 07</span>
+          <div style="margin-bottom:28px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">RELASI</span>
+            <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.15;color:var(--text);">Bagaimana Ketiganya Bekerja Sama</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;align-content:center;">
+            <div class="anim-stack1" style="display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Skill = Pengetahuan</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Agent tanpa skill hanya tahu hal-hal umum, tidak bisa kerja spesifik.</span>
+              </div>
+            </div>
+            <div class="anim-stack1" style="display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--secondary);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Workflow = Prosedur</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Tanpa workflow, agent bisa memilih langkah yang salah urutan.</span>
+              </div>
+            </div>
+            <div class="anim-stack2" style="display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--bg);border-radius:8px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:var(--surface);background:var(--primary-deep);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--text);display:block;margin-bottom:4px;">Agent = Eksekutor</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-muted);line-height:1.5;">Agent membawa skill dan menjalankan workflow &mdash; plus bisa memutuskan sendiri.</span>
+              </div>
+            </div>
+            <div class="anim-stack2" style="display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--accent-wash);border-radius:8px;border:1px solid rgba(127,45,191,0.1);">
+              <span style="color:var(--primary);width:24px;height:24px;display:inline-flex;flex-shrink:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <div>
+                <span style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--primary);display:block;margin-bottom:4px;">Kunci</span>
+                <span style="font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--text-mid);line-height:1.5;">Tanpa ketiga elemen, AI hanya chatbot biasa &mdash; bukan agent.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Contoh Nyata Founderplus -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:45% 55%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 07</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">CONTOH NYATA</span>
+            <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:28px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Di Founderplus Vault</h2>
+            <div class="anim-fade-d1" style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:14px;font-weight:400;line-height:1.7;color:var(--text-mid);">Agent Claude Code di vault kita memiliki skill seperti /catat, /compile, /skor. Skill-skill ini digunakan dalam workflow ratchet loop. Agent memutuskan kapan harus commit atau revert.</p>
+          </div>
+          <div style="padding:36px 56px 36px 12px;display:flex;align-items:center;justify-content:center;">
+            <!-- Vault/system illustration -->
+            <svg class="anim-right" width="360" height="320" viewBox="0 0 360 320">
+              <!-- Agent box (top) -->
+              <rect x="110" y="20" width="140" height="50" rx="8" fill="var(--primary-deep)" opacity="0.15" stroke="var(--primary-deep)" stroke-width="1.5"/>
+              <text x="180" y="50" text-anchor="middle" font-family="var(--font-primary)" font-size="13" font-weight="700" fill="var(--primary-deep)">Agent (Claude)</text>
+              <!-- Arrow down to workflow -->
+              <line x1="180" y1="70" x2="180" y2="100" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <polygon points="176,98 180,106 184,98" fill="var(--text-muted)"/>
+              <!-- Workflow box -->
+              <rect x="80" y="106" width="200" height="44" rx="6" fill="var(--secondary)" opacity="0.1" stroke="var(--secondary)" stroke-width="1.5"/>
+              <text x="180" y="133" text-anchor="middle" font-family="var(--font-primary)" font-size="12" font-weight="600" fill="#059669">Workflow: /compile</text>
+              <!-- Arrow down to skills -->
+              <line x1="180" y1="150" x2="180" y2="176" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <polygon points="176,174 180,182 184,174" fill="var(--text-muted)"/>
+              <!-- Skills row -->
+              <g>
+                <rect x="20" y="184" width="80" height="36" rx="5" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1"/>
+                <text x="60" y="206" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--primary)">/catat</text>
+
+                <rect x="110" y="184" width="80" height="36" rx="5" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1"/>
+                <text x="150" y="206" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--primary)">/compile</text>
+
+                <rect x="200" y="184" width="80" height="36" rx="5" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1"/>
+                <text x="240" y="206" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--primary)">/skor</text>
+
+                <rect x="290" y="184" width="60" height="36" rx="5" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1"/>
+                <text x="320" y="206" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--primary)">/slide</text>
+              </g>
+              <!-- Label -->
+              <text x="180" y="245" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="500" fill="var(--text-muted)">Skills = keahlian spesifik yang bisa dipanggil</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: Closing -->
+        <div class="slide" style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 80px;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">07 / 07</span>
+          <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);margin-bottom:28px;position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+          <h2 class="anim-fade-d1" style="font-family:var(--font-primary);font-size:36px;font-weight:800;line-height:1.2;color:#F5F5F5;margin-bottom:12px;position:relative;z-index:1;">Tiga Blok, Satu Kesatuan</h2>
+          <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:15px;font-weight:400;color:rgba(255,255,255,0.5);margin-bottom:32px;line-height:1.6;position:relative;z-index:1;max-width:500px;">Skill memberi pengetahuan, workflow memberi struktur, agent memberi keputusan. Ketiganya membentuk AI yang benar-benar bisa bertindak.</p>
+          <span class="anim-fade-d3" style="display:inline-block;font-family:var(--font-primary);font-size:14px;font-weight:600;color:#fff;background:var(--primary);padding:12px 36px;border-radius:8px;letter-spacing:0.02em;position:relative;z-index:1;">Lanjut ke Sesi 2: Skill</span>
+          <span style="margin-top:24px;font-family:var(--font-primary);font-size:12px;font-weight:400;color:rgba(255,255,255,0.3);position:relative;z-index:1;">founderplus.id/academy</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&#8592; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &#8594;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 7;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : 'var(--rule)';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+      // Trigger animations
+      document.querySelectorAll('.slide').forEach((s, i) => {
+        s.classList.toggle('slide-active', i === current);
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+<button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">⛶ Fullscreen</button>
+<script>
+function toggleFS(){
+  document.body.classList.toggle("fullscreen-mode");
+  var c=document.body.querySelector("div:nth-child(2)");
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    c.style.transform="scale("+s+")";
+    document.getElementById("fsBtn").textContent="✕ Keluar";
+  }else{
+    c.style.transform="";
+    document.getElementById("fsBtn").textContent="⛶ Fullscreen";
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+  if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+});
+window.addEventListener("resize",function(){
+  if(document.body.classList.contains("fullscreen-mode")){
+    var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+    document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+  }
+});
+</script>
+</body>
+</html>

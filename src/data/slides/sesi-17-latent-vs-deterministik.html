@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sesi 17: Latent vs Deterministik</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #7F2DBF;
+      --primary-deep: #5B21B6;
+      --primary-light: #A15AD8;
+      --secondary: #00EDAD;
+      --bg: #F5F5F5;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-mid: #4A4A4A;
+      --text-muted: #6A7282;
+      --rule: #E5E5E5;
+      --accent-wash: #F3E8FF;
+      --danger: #9F1239;
+      --danger-wash: #FFF1F2;
+      --success: #047857;
+      --success-wash: #ECFDF5;
+
+      --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --slide-w: 960px;
+      --slide-h: 540px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideLeft {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0); }
+      70% { transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+      100% { opacity: 0.3; }
+    }
+
+    .anim-fade { opacity: 0; }
+    .slide-active .anim-fade { animation: fadeIn 0.6s ease-out forwards; }
+    .slide-active .anim-fade-d1 { animation: fadeIn 0.6s ease-out 0.15s forwards; opacity: 0; }
+    .slide-active .anim-fade-d2 { animation: fadeIn 0.6s ease-out 0.3s forwards; opacity: 0; }
+    .slide-active .anim-fade-d3 { animation: fadeIn 0.6s ease-out 0.45s forwards; opacity: 0; }
+    .slide-active .anim-fade-d4 { animation: fadeIn 0.6s ease-out 0.6s forwards; opacity: 0; }
+    .anim-left { opacity: 0; }
+    .slide-active .anim-left { animation: slideRight 0.6s ease-out forwards; }
+    .anim-right { opacity: 0; }
+    .slide-active .anim-right { animation: slideLeft 0.6s ease-out forwards; }
+    .anim-scale { opacity: 0; }
+    .slide-active .anim-scale { animation: scaleIn 0.5s ease-out forwards; }
+
+    .fullscreen-mode { position:fixed!important;inset:0!important;z-index:9999!important;background:#0A0A0A!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;min-height:100vh!important;flex-direction:column!important; }
+    .fullscreen-mode>div:first-child,.fullscreen-mode>div:last-child { display:none!important; }
+    .fullscreen-mode>div:nth-child(2) { border-radius:0!important;box-shadow:none!important;transform-origin:center center;transition:transform 0.3s ease;overflow:visible!important; }
+    .fs-btn { position:fixed;bottom:16px;left:16px;z-index:10000;font-family:var(--font-primary);font-size:11px;font-weight:600;color:#6A7282;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:6px 14px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(4px); }
+    .fs-btn:hover { background:rgba(255,255,255,0.15);color:#fff; }
+    body:not(.fullscreen-mode) .fs-btn { color:#4A4A4A;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.1); }
+    body:not(.fullscreen-mode) .fs-btn:hover { background:rgba(0,0,0,0.08);color:#1A1A1A; }
+  </style>
+</head>
+<body style="background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:var(--font-primary);padding:24px;">
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;">
+    <span style="font-size:13px;font-weight:600;color:var(--text);letter-spacing:0.01em;">Sesi 17: Latent vs Deterministik</span>
+    <span id="slideCounter" style="font-size:11px;font-weight:500;color:var(--text-muted);">01 / 07</span>
+  </div>
+
+  <div style="width:960px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04),0 12px 40px rgba(0,0,0,0.08);">
+    <div class="slide-viewport" id="slideViewport" style="width:960px;height:540px;overflow:hidden;position:relative;">
+      <div class="slide-track" id="slideTrack" style="display:flex;height:100%;transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);">
+
+        <!-- SLIDE 1: Title -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;display:grid;grid-template-rows:48% 52%;">
+          <div style="background:var(--text);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 56px 28px;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(255,255,255,0.015) 10px,rgba(255,255,255,0.015) 11px);pointer-events:none;"></div>
+            <svg width="80" height="80" viewBox="0 0 80 80" style="position:absolute;top:24px;right:56px;opacity:0.08;">
+              <g fill="#fff"><circle cx="10" cy="10" r="2"/><circle cx="26" cy="10" r="2"/><circle cx="42" cy="10" r="2"/><circle cx="58" cy="10" r="2"/><circle cx="74" cy="10" r="2"/><circle cx="10" cy="26" r="2"/><circle cx="26" cy="26" r="2"/><circle cx="42" cy="26" r="2"/><circle cx="58" cy="26" r="2"/><circle cx="74" cy="26" r="2"/><circle cx="10" cy="42" r="2"/><circle cx="26" cy="42" r="2"/><circle cx="42" cy="42" r="2"/><circle cx="58" cy="42" r="2"/><circle cx="74" cy="42" r="2"/><circle cx="10" cy="58" r="2"/><circle cx="26" cy="58" r="2"/><circle cx="42" cy="58" r="2"/><circle cx="58" cy="58" r="2"/><circle cx="74" cy="58" r="2"/></g>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.5);position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+            <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.35);font-variant-numeric:tabular-nums;z-index:5;">01 / 07</span>
+          </div>
+          <div style="background:var(--surface);padding:32px 56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;">
+            <span style="font-family:var(--font-primary);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--primary);margin-bottom:16px;">SESI 17</span>
+            <h1 style="font-family:var(--font-primary);font-size:36px;font-weight:800;letter-spacing:-0.01em;line-height:1.15;color:var(--text);max-width:80%;">Latent vs Deterministik</h1>
+            <div style="width:50px;height:3px;background:var(--primary);margin-top:20px;border-radius:2px;"></div>
+            <p style="font-family:var(--font-primary);font-size:14px;font-weight:400;color:var(--text-muted);margin-top:16px;">Mana yang Boleh Mikir, Mana yang Harus Pasti</p>
+          </div>
+        </div>
+
+        <!-- SLIDE 2: Dua Jenis Langkah -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">02 / 07</span>
+          <div style="margin-bottom:28px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">DUA JENIS LANGKAH</span>
+            <h2 class="anim-left" style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Setiap langkah agent punya sifat yang berbeda</h2>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+            <!-- Left: Latent -->
+            <div class="anim-fade-d1" style="background:var(--accent-wash);border-radius:8px;padding:28px;border-top:3px solid var(--primary);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+                <svg width="40" height="40" viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="18" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1.5"/>
+                  <path d="M14 20c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="20" cy="20" r="2" fill="var(--primary)" opacity="0.4"/>
+                  <line x1="16" y1="14" x2="14" y2="11" stroke="var(--primary)" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+                  <line x1="24" y1="14" x2="26" y2="11" stroke="var(--primary)" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+                  <line x1="20" y1="12" x2="20" y2="9" stroke="var(--primary)" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+                </svg>
+                <span style="font-family:var(--font-primary);font-size:18px;font-weight:700;color:var(--primary);">Latent</span>
+              </div>
+              <p style="font-family:var(--font-primary);font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;">Judgment, pertimbangan</p>
+              <p style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);line-height:1.6;margin-bottom:16px;">AI boleh mikir. Hasilnya bisa bervariasi dan itu tidak apa-apa. Yang penting: "cukup bagus".</p>
+              <div style="background:var(--surface);border-radius:6px;padding:12px 16px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--primary);">Contoh:</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);"> Tulis rangkuman, pilih strategi, atur prioritas</span>
+              </div>
+            </div>
+            <!-- Right: Deterministik -->
+            <div class="anim-fade-d2" style="background:var(--success-wash);border-radius:8px;padding:28px;border-top:3px solid var(--success);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+                <svg width="40" height="40" viewBox="0 0 40 40">
+                  <rect x="4" y="4" width="32" height="32" rx="6" fill="var(--success)" opacity="0.1" stroke="var(--success)" stroke-width="1.5"/>
+                  <text x="20" y="17" text-anchor="middle" font-family="var(--font-primary)" font-size="9" font-weight="700" fill="var(--success)">1+1</text>
+                  <line x1="12" y1="22" x2="28" y2="22" stroke="var(--success)" stroke-width="1"/>
+                  <text x="20" y="32" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="800" fill="var(--success)">= 2</text>
+                </svg>
+                <span style="font-family:var(--font-primary);font-size:18px;font-weight:700;color:var(--success);">Deterministik</span>
+              </div>
+              <p style="font-family:var(--font-primary);font-size:14px;font-weight:500;color:var(--text);margin-bottom:12px;">Kepastian, harus benar</p>
+              <p style="font-family:var(--font-primary);font-size:13px;color:var(--text-mid);line-height:1.6;margin-bottom:16px;">Tidak boleh bervariasi. Hasilnya harus sama setiap kali. Salah sedikit = fatal.</p>
+              <div style="background:var(--surface);border-radius:6px;padding:12px 16px;">
+                <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--success);">Contoh:</span>
+                <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);"> Hitung score, git commit, query database</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 3: Analogi Meja Makan -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:55% 45%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">03 / 07</span>
+          <div style="padding:48px 24px 48px 56px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">ANALOGI</span>
+            <h2 class="anim-left" style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Meja Makan</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <p class="anim-fade-d1" style="font-family:var(--font-primary);font-size:15px;font-weight:400;line-height:1.7;color:var(--text-mid);margin-bottom:12px;">AI bisa atur 8 orang di meja makan. Pertimbangkan kepribadian, siapa cocok duduk di mana.</p>
+            <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:15px;font-weight:400;line-height:1.7;color:var(--text-mid);">Suruh atur 800 orang? Dia akan <span style="color:var(--danger);font-weight:600;">hallucinate seating chart</span>. Bukan karena bodoh — tapi tugas itu butuh kepastian, bukan judgment.</p>
+          </div>
+          <div style="padding:48px 56px 48px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;">
+            <!-- Small table: OK -->
+            <div class="anim-fade-d1" style="text-align:center;">
+              <svg width="160" height="100" viewBox="0 0 160 100">
+                <rect x="40" y="30" width="80" height="40" rx="6" fill="var(--primary)" opacity="0.08" stroke="var(--primary)" stroke-width="1.5"/>
+                <!-- 8 seats -->
+                <circle cx="50" cy="22" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="80" cy="22" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="110" cy="22" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="50" cy="78" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="80" cy="78" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="110" cy="78" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="30" cy="50" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <circle cx="130" cy="50" r="8" fill="var(--primary)" opacity="0.15" stroke="var(--primary)" stroke-width="1"/>
+                <!-- Check -->
+                <g transform="translate(136, 10)">
+                  <circle cx="8" cy="8" r="8" fill="var(--success)" opacity="0.2"/>
+                  <polyline points="4,8 7,11 12,5" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </svg>
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;color:var(--success);">8 orang = OK (latent)</span>
+            </div>
+            <!-- Large grid: Error -->
+            <div class="anim-fade-d2" style="text-align:center;">
+              <svg width="180" height="100" viewBox="0 0 180 100">
+                <!-- Dense grid of tiny dots representing 800 people -->
+                <g fill="var(--danger)" opacity="0.3">
+                  <circle cx="10" cy="10" r="2.5"/><circle cx="20" cy="10" r="2.5"/><circle cx="30" cy="10" r="2.5"/><circle cx="40" cy="10" r="2.5"/><circle cx="50" cy="10" r="2.5"/><circle cx="60" cy="10" r="2.5"/><circle cx="70" cy="10" r="2.5"/><circle cx="80" cy="10" r="2.5"/><circle cx="90" cy="10" r="2.5"/><circle cx="100" cy="10" r="2.5"/><circle cx="110" cy="10" r="2.5"/><circle cx="120" cy="10" r="2.5"/><circle cx="130" cy="10" r="2.5"/><circle cx="140" cy="10" r="2.5"/><circle cx="150" cy="10" r="2.5"/><circle cx="160" cy="10" r="2.5"/><circle cx="170" cy="10" r="2.5"/>
+                  <circle cx="10" cy="22" r="2.5"/><circle cx="20" cy="22" r="2.5"/><circle cx="30" cy="22" r="2.5"/><circle cx="40" cy="22" r="2.5"/><circle cx="50" cy="22" r="2.5"/><circle cx="60" cy="22" r="2.5"/><circle cx="70" cy="22" r="2.5"/><circle cx="80" cy="22" r="2.5"/><circle cx="90" cy="22" r="2.5"/><circle cx="100" cy="22" r="2.5"/><circle cx="110" cy="22" r="2.5"/><circle cx="120" cy="22" r="2.5"/><circle cx="130" cy="22" r="2.5"/><circle cx="140" cy="22" r="2.5"/><circle cx="150" cy="22" r="2.5"/><circle cx="160" cy="22" r="2.5"/><circle cx="170" cy="22" r="2.5"/>
+                  <circle cx="10" cy="34" r="2.5"/><circle cx="20" cy="34" r="2.5"/><circle cx="30" cy="34" r="2.5"/><circle cx="40" cy="34" r="2.5"/><circle cx="50" cy="34" r="2.5"/><circle cx="60" cy="34" r="2.5"/><circle cx="70" cy="34" r="2.5"/><circle cx="80" cy="34" r="2.5"/><circle cx="90" cy="34" r="2.5"/><circle cx="100" cy="34" r="2.5"/><circle cx="110" cy="34" r="2.5"/><circle cx="120" cy="34" r="2.5"/><circle cx="130" cy="34" r="2.5"/><circle cx="140" cy="34" r="2.5"/><circle cx="150" cy="34" r="2.5"/><circle cx="160" cy="34" r="2.5"/><circle cx="170" cy="34" r="2.5"/>
+                  <circle cx="10" cy="46" r="2.5"/><circle cx="20" cy="46" r="2.5"/><circle cx="30" cy="46" r="2.5"/><circle cx="40" cy="46" r="2.5"/><circle cx="50" cy="46" r="2.5"/><circle cx="60" cy="46" r="2.5"/><circle cx="70" cy="46" r="2.5"/><circle cx="80" cy="46" r="2.5"/><circle cx="90" cy="46" r="2.5"/><circle cx="100" cy="46" r="2.5"/><circle cx="110" cy="46" r="2.5"/><circle cx="120" cy="46" r="2.5"/><circle cx="130" cy="46" r="2.5"/><circle cx="140" cy="46" r="2.5"/><circle cx="150" cy="46" r="2.5"/><circle cx="160" cy="46" r="2.5"/><circle cx="170" cy="46" r="2.5"/>
+                  <circle cx="10" cy="58" r="2.5"/><circle cx="20" cy="58" r="2.5"/><circle cx="30" cy="58" r="2.5"/><circle cx="40" cy="58" r="2.5"/><circle cx="50" cy="58" r="2.5"/><circle cx="60" cy="58" r="2.5"/><circle cx="70" cy="58" r="2.5"/><circle cx="80" cy="58" r="2.5"/><circle cx="90" cy="58" r="2.5"/><circle cx="100" cy="58" r="2.5"/><circle cx="110" cy="58" r="2.5"/><circle cx="120" cy="58" r="2.5"/><circle cx="130" cy="58" r="2.5"/><circle cx="140" cy="58" r="2.5"/><circle cx="150" cy="58" r="2.5"/><circle cx="160" cy="58" r="2.5"/><circle cx="170" cy="58" r="2.5"/>
+                  <circle cx="10" cy="70" r="2.5"/><circle cx="20" cy="70" r="2.5"/><circle cx="30" cy="70" r="2.5"/><circle cx="40" cy="70" r="2.5"/><circle cx="50" cy="70" r="2.5"/><circle cx="60" cy="70" r="2.5"/><circle cx="70" cy="70" r="2.5"/><circle cx="80" cy="70" r="2.5"/><circle cx="90" cy="70" r="2.5"/><circle cx="100" cy="70" r="2.5"/><circle cx="110" cy="70" r="2.5"/><circle cx="120" cy="70" r="2.5"/><circle cx="130" cy="70" r="2.5"/><circle cx="140" cy="70" r="2.5"/><circle cx="150" cy="70" r="2.5"/><circle cx="160" cy="70" r="2.5"/><circle cx="170" cy="70" r="2.5"/>
+                </g>
+                <!-- Error X -->
+                <g transform="translate(150, 76)">
+                  <circle cx="10" cy="10" r="10" fill="var(--danger)" opacity="0.2"/>
+                  <line x1="6" y1="6" x2="14" y2="14" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="14" y1="6" x2="6" y2="14" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;color:var(--danger);">800 orang = hallucinate (butuh deterministik)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 4: Contoh Praktis — Table -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;padding:48px 56px;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">04 / 07</span>
+          <div style="margin-bottom:24px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:10px;display:block;">CONTOH PRAKTIS</span>
+            <h2 class="anim-left" style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.15;color:var(--text);">Mana Latent, Mana Deterministik?</h2>
+          </div>
+          <div class="anim-fade-d1" style="flex:1;display:flex;flex-direction:column;">
+            <!-- Table header -->
+            <div style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;background:var(--text);border-radius:8px 8px 0 0;padding:14px 20px;">
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:#fff;letter-spacing:0.04em;">TUGAS</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:#fff;letter-spacing:0.04em;text-align:center;">JENIS</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:700;color:#fff;letter-spacing:0.04em;">ALASAN</span>
+            </div>
+            <!-- Row 1 -->
+            <div class="anim-fade-d1" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Nilai kualitas wiki</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--primary);text-align:center;background:var(--accent-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Latent</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Butuh pertimbangan subjektif</span>
+            </div>
+            <!-- Row 2 -->
+            <div class="anim-fade-d2" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Hitung score 0-100</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--success);text-align:center;background:var(--success-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Deterministik</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Formula pasti, harus konsisten</span>
+            </div>
+            <!-- Row 3 -->
+            <div class="anim-fade-d2" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Tulis summary</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--primary);text-align:center;background:var(--accent-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Latent</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Variasi hasil itu wajar</span>
+            </div>
+            <!-- Row 4 -->
+            <div class="anim-fade-d3" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--rule);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Git commit / revert</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--success);text-align:center;background:var(--success-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Deterministik</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Salah commit = data rusak</span>
+            </div>
+            <!-- Row 5 -->
+            <div class="anim-fade-d3" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--rule);">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Pilih strategi marketing</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--primary);text-align:center;background:var(--accent-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Latent</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Konteks dan kreativitas</span>
+            </div>
+            <!-- Row 6 -->
+            <div class="anim-fade-d4" style="display:grid;grid-template-columns:2fr 1fr 2fr;gap:0;padding:14px 20px;background:var(--surface);border-radius:0 0 8px 8px;">
+              <span style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text);">Update database record</span>
+              <span style="font-family:var(--font-primary);font-size:12px;font-weight:600;color:var(--success);text-align:center;background:var(--success-wash);border-radius:12px;padding:2px 10px;align-self:center;justify-self:center;">Deterministik</span>
+              <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-mid);">Data integrity wajib</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLIDE 5: AutoResearch — train.py vs eval.py -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:50% 50%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">05 / 07</span>
+          <!-- Left: train.py -->
+          <div class="anim-left" style="padding:48px 20px 48px 56px;display:flex;flex-direction:column;align-items:center;">
+            <svg width="160" height="200" viewBox="0 0 160 200">
+              <!-- File shape -->
+              <rect x="10" y="10" width="140" height="180" rx="8" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="1.5"/>
+              <!-- Header -->
+              <rect x="10" y="10" width="140" height="36" rx="8" fill="var(--primary)" opacity="0.1"/>
+              <text x="80" y="33" text-anchor="middle" font-family="var(--font-primary)" font-size="13" font-weight="700" fill="var(--primary)">train.py</text>
+              <!-- Wavy lines = creative freedom -->
+              <path d="M30 65 Q50 55 70 65 T110 65" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.3"/>
+              <path d="M30 85 Q55 75 80 85 T130 85" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.25"/>
+              <path d="M30 105 Q45 95 60 105 T90 105" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.2"/>
+              <path d="M30 125 Q60 115 90 125 T130 125" fill="none" stroke="var(--primary)" stroke-width="1.5" opacity="0.15"/>
+              <!-- Brain icon -->
+              <circle cx="80" cy="160" r="16" fill="var(--primary)" opacity="0.1" stroke="var(--primary)" stroke-width="1"/>
+              <path d="M72 160c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:14px;font-weight:700;color:var(--primary);margin-top:12px;">LATENT</span>
+            <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);margin-top:4px;">Bebas, bisa berkreasi</span>
+          </div>
+          <!-- Right: eval.py -->
+          <div class="anim-right" style="padding:48px 56px 48px 20px;display:flex;flex-direction:column;align-items:center;">
+            <svg width="160" height="200" viewBox="0 0 160 200">
+              <!-- File shape -->
+              <rect x="10" y="10" width="140" height="180" rx="8" fill="var(--success-wash)" stroke="var(--success)" stroke-width="1.5"/>
+              <!-- Header -->
+              <rect x="10" y="10" width="140" height="36" rx="8" fill="var(--success)" opacity="0.1"/>
+              <text x="80" y="33" text-anchor="middle" font-family="var(--font-primary)" font-size="13" font-weight="700" fill="var(--success)">eval.py</text>
+              <!-- Straight rigid lines = deterministic -->
+              <line x1="30" y1="65" x2="130" y2="65" stroke="var(--success)" stroke-width="1.5" opacity="0.3"/>
+              <line x1="30" y1="85" x2="130" y2="85" stroke="var(--success)" stroke-width="1.5" opacity="0.25"/>
+              <line x1="30" y1="105" x2="130" y2="105" stroke="var(--success)" stroke-width="1.5" opacity="0.2"/>
+              <line x1="30" y1="125" x2="130" y2="125" stroke="var(--success)" stroke-width="1.5" opacity="0.15"/>
+              <!-- Lock icon -->
+              <rect x="66" y="152" width="28" height="22" rx="4" fill="var(--success)" opacity="0.15" stroke="var(--success)" stroke-width="1.5"/>
+              <path d="M72 152V146a8 8 0 0 1 16 0v6" fill="none" stroke="var(--success)" stroke-width="1.5"/>
+              <circle cx="80" cy="163" r="2.5" fill="var(--success)" opacity="0.5"/>
+            </svg>
+            <span style="font-family:var(--font-primary);font-size:14px;font-weight:700;color:var(--success);margin-top:12px;">DETERMINISTIK</span>
+            <span style="font-family:var(--font-primary);font-size:12px;color:var(--text-muted);margin-top:4px;">Terkunci, harus pasti</span>
+          </div>
+        </div>
+
+        <!-- SLIDE 6: Aturan Praktis — Decision Flowchart -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--surface);display:grid;grid-template-columns:45% 55%;align-items:center;">
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(100,116,139,0.4);font-variant-numeric:tabular-nums;z-index:5;">06 / 07</span>
+          <div style="padding:48px 20px 48px 56px;">
+            <span class="anim-fade" style="font-family:var(--font-primary);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px;display:block;">ATURAN PRAKTIS</span>
+            <h2 class="anim-left" style="font-family:var(--font-primary);font-size:26px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:16px;">Decision Flowchart</h2>
+            <div style="width:40px;height:2px;background:var(--primary);margin-bottom:16px;border-radius:1px;"></div>
+            <div class="anim-fade-d1" style="background:var(--danger-wash);border-radius:8px;padding:16px 20px;border-left:3px solid var(--danger);">
+              <p style="font-family:var(--font-primary);font-size:14px;font-weight:600;color:var(--danger);line-height:1.5;">Kalau hasilnya HARUS benar setiap saat — jangan taruh di AI.</p>
+            </div>
+            <p class="anim-fade-d2" style="font-family:var(--font-primary);font-size:13px;color:var(--text-muted);line-height:1.6;margin-top:16px;">Tulis dengan kode biasa. AI boleh memutuskan kapan menjalankannya, tapi eksekusinya harus deterministik.</p>
+          </div>
+          <div style="padding:48px 56px 48px 20px;display:flex;align-items:center;justify-content:center;">
+            <svg class="anim-scale" width="340" height="380" viewBox="0 0 340 380">
+              <!-- Start -->
+              <rect x="110" y="10" width="120" height="36" rx="18" fill="var(--primary)" opacity="0.12" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="170" y="33" text-anchor="middle" font-family="var(--font-primary)" font-size="12" font-weight="600" fill="var(--primary)">Tugas baru</text>
+              <!-- Arrow down -->
+              <line x1="170" y1="46" x2="170" y2="76" stroke="var(--text-muted)" stroke-width="1.5"/>
+              <polygon points="165,72 170,80 175,72" fill="var(--text-muted)"/>
+              <!-- Diamond: Harus benar? -->
+              <polygon points="170,80 260,130 170,180 80,130" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="170" y="126" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text)">Hasilnya HARUS</text>
+              <text x="170" y="140" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="var(--text)">benar 100%?</text>
+              <!-- Yes arrow right -->
+              <line x1="260" y1="130" x2="310" y2="130" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="280" y="122" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--success)">YA</text>
+              <!-- Yes result -->
+              <rect x="240" y="170" width="90" height="50" rx="6" fill="var(--success-wash)" stroke="var(--success)" stroke-width="1.5"/>
+              <text x="285" y="192" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="700" fill="var(--success)">Kode biasa</text>
+              <text x="285" y="208" text-anchor="middle" font-family="var(--font-primary)" font-size="9" fill="var(--success)">(deterministik)</text>
+              <line x1="310" y1="130" x2="310" y2="170" stroke="var(--success)" stroke-width="1.5"/>
+              <!-- No arrow left -->
+              <line x1="80" y1="130" x2="30" y2="130" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="60" y="122" text-anchor="middle" font-family="var(--font-primary)" font-size="10" font-weight="600" fill="var(--primary)">TIDAK</text>
+              <!-- No result -->
+              <rect x="0" y="170" width="90" height="50" rx="6" fill="var(--accent-wash)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="45" y="192" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="700" fill="var(--primary)">AI (latent)</text>
+              <text x="45" y="208" text-anchor="middle" font-family="var(--font-primary)" font-size="9" fill="var(--primary)">boleh judgment</text>
+              <line x1="30" y1="130" x2="30" y2="170" stroke="var(--primary)" stroke-width="1.5"/>
+              <!-- Bottom merge -->
+              <line x1="45" y1="220" x2="45" y2="260" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="285" y1="220" x2="285" y2="260" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="45" y1="260" x2="285" y2="260" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="4"/>
+              <line x1="170" y1="260" x2="170" y2="290" stroke="var(--text-muted)" stroke-width="1.5"/>
+              <polygon points="165,286 170,294 175,286" fill="var(--text-muted)"/>
+              <!-- Final -->
+              <rect x="95" y="294" width="150" height="36" rx="8" fill="var(--text)" stroke="var(--text)" stroke-width="1.5"/>
+              <text x="170" y="317" text-anchor="middle" font-family="var(--font-primary)" font-size="11" font-weight="600" fill="#fff">Agent eksekusi</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SLIDE 7: Closing -->
+        <div style="width:960px;height:540px;flex-shrink:0;position:relative;overflow:hidden;background:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 80px;">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(255,255,255,0.012) 12px,rgba(255,255,255,0.012) 13px);pointer-events:none;"></div>
+          <svg width="300" height="300" viewBox="0 0 300 300" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0.03;">
+            <circle cx="150" cy="150" r="140" fill="none" stroke="var(--primary)" stroke-width="1.5"/>
+            <circle cx="150" cy="150" r="100" fill="none" stroke="var(--primary)" stroke-width="1"/>
+            <circle cx="150" cy="150" r="60" fill="none" stroke="var(--secondary)" stroke-width="0.5"/>
+          </svg>
+          <span style="position:absolute;bottom:20px;right:56px;font-family:var(--font-primary);font-size:10px;font-weight:500;letter-spacing:0.04em;color:rgba(255,255,255,0.25);font-variant-numeric:tabular-nums;z-index:5;">07 / 07</span>
+          <span style="font-family:var(--font-primary);font-size:11px;font-weight:600;letter-spacing:0.06em;color:rgba(255,255,255,0.35);margin-bottom:28px;position:relative;z-index:1;">AI BUILDER BARENG IBRAHIM</span>
+          <h2 style="font-family:var(--font-primary);font-size:30px;font-weight:800;line-height:1.3;color:#F5F5F5;margin-bottom:16px;position:relative;z-index:1;max-width:640px;">Biarkan AI mikir di tempat yang tepat. Pastikan kode benar di tempat yang wajib.</h2>
+          <div style="width:50px;height:3px;background:var(--primary);margin-bottom:20px;border-radius:2px;position:relative;z-index:1;"></div>
+          <p style="font-family:var(--font-primary);font-size:15px;font-weight:400;color:rgba(255,255,255,0.45);margin-bottom:32px;line-height:1.6;position:relative;z-index:1;max-width:500px;">Menguasai pembagian latent vs deterministik = fondasi agent yang bisa dipercaya.</p>
+          <span style="display:inline-block;font-family:var(--font-primary);font-size:14px;font-weight:600;color:#fff;background:var(--primary);padding:12px 36px;border-radius:8px;letter-spacing:0.02em;position:relative;z-index:1;">founderplus.id/academy</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div style="width:960px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px;">
+    <button onclick="goTo(current-1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">&#8592; Prev</button>
+    <div id="dotNav" style="display:flex;gap:6px;align-items:center;"></div>
+    <button onclick="goTo(current+1)" style="font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--text-mid);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 20px;cursor:pointer;">Next &#8594;</button>
+  </div>
+
+  <script>
+    const track = document.getElementById('slideTrack');
+    const counter = document.getElementById('slideCounter');
+    const dotNav = document.getElementById('dotNav');
+    const SLIDE_W = 960;
+    const TOTAL = 7;
+    let current = 0;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot';
+      dot.style.cssText = 'width:8px;height:8px;border-radius:50%;cursor:pointer;transition:all 0.3s;';
+      dot.onclick = () => goTo(i);
+      dotNav.appendChild(dot);
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(TOTAL - 1, idx));
+      track.style.transform = `translateX(${-current * SLIDE_W}px)`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+      document.querySelectorAll('.nav-dot').forEach((d, i) => {
+        d.style.background = i === current ? 'var(--primary)' : '#E5E5E5';
+        d.style.width = i === current ? '24px' : '8px';
+        d.style.borderRadius = i === current ? '4px' : '50%';
+      });
+      document.querySelectorAll('.slide-track > div').forEach((slide, i) => {
+        if (i === current) slide.classList.add('slide-active');
+        else slide.classList.remove('slide-active');
+      });
+    }
+
+    goTo(0);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+  </script>
+  <button class="fs-btn" id="fsBtn" onclick="toggleFS()" title="Tekan F untuk fullscreen">&#x26F6; Fullscreen</button>
+  <script>
+    function toggleFS(){
+      document.body.classList.toggle("fullscreen-mode");
+      var c=document.body.querySelector("div:nth-child(2)");
+      if(document.body.classList.contains("fullscreen-mode")){
+        var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+        c.style.transform="scale("+s+")";
+        document.getElementById("fsBtn").textContent="\u2715 Keluar";
+      }else{
+        c.style.transform="";
+        document.getElementById("fsBtn").textContent="\u26F6 Fullscreen";
+      }
+    }
+    document.addEventListener("keydown",function(e){
+      if(e.key==="f"||e.key==="F"){if(e.target.tagName!=="INPUT"){e.preventDefault();toggleFS();}}
+      if(e.key==="Escape"&&document.body.classList.contains("fullscreen-mode")){toggleFS();}
+    });
+    window.addEventListener("resize",function(){
+      if(document.body.classList.contains("fullscreen-mode")){
+        var s=Math.min(window.innerWidth/960,window.innerHeight/540);
+        document.body.querySelector("div:nth-child(2)").style.transform="scale("+s+")";
+      }
+    });
+  </script>
+</body>
+</html>

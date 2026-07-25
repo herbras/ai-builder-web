@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LearnShell from '../components/layout/LearnShell.astro';
+import JourneyHero from '../components/interactive/JourneyHero.tsx';
+import JourneyStages from '../components/interactive/JourneyStages.tsx';
+import JourneyRail from '../components/interactive/JourneyRail.tsx';
+
+// Public landing page — no auth gate. Goal: make the path concrete before
+// asking visitors to log in / pay. Reuses Aura asset only as ambient outro.
+const OUTRO_IMAGE =
+  'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/7f78131e-65e9-49b2-aa1f-ccc33e28df9f_1600w.webp';
+---
+
+<BaseLayout
+  title="Journey — 4 step belajar bareng AI"
+  description="4 step buat berhenti jadi user AI yang generik dan jadi builder yang punya tim AI sendiri. Setup tools, bangun konteks pribadi (aku.md), desain tim AI (agent.md), dan ship."
+>
+  <LearnShell>
+
+  <main class="relative bg-neutral-950 min-h-screen overflow-hidden">
+    <JourneyRail client:idle />
+
+    <JourneyHero client:load />
+
+    <JourneyStages client:visible />
+
+    <!-- Product peek — concrete artifacts user walks away with. Two markdown
+         file mockups, syntax-highlighted, hand-truncated for readability.
+         Bridges abstract constellation → real output. -->
+    <section class="relative py-24 sm:py-32 border-t border-neutral-900">
+      <div class="mx-auto max-w-5xl px-4 lg:px-8">
+        <div class="text-center mb-12">
+          <div class="mark-row mb-4 inline-flex">
+            <span class="mark-dot"></span>
+            <span class="mark-label">Yang lo bawa pulang</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-neutral-50 tracking-tight leading-[1.1] mb-4">
+            Bukan sertifikat. <span class="text-neutral-500">Dua file markdown.</span>
+          </h2>
+          <p class="text-base sm:text-lg text-neutral-300 leading-relaxed max-w-2xl mx-auto">
+            Bisa langsung lo paste ke Claude, ChatGPT, Gemini, atau Anthropic
+            Managed Agents. Output AI lo langsung kerasa beda.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- aku.md mockup -->
+          <article class="rounded-2xl border border-neutral-800 bg-neutral-900/80 overflow-hidden shadow-beautiful-lg">
+            <header class="flex items-center justify-between gap-2 border-b border-neutral-800 px-4 py-2.5 bg-neutral-900">
+              <div class="flex items-center gap-2 text-xs font-mono text-neutral-400">
+                <span class="inline-block w-2 h-2 rounded-full bg-red-400/60"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-yellow-400/60"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-green-400/60"></span>
+                <span class="ml-2">aku.md</span>
+              </div>
+              <span class="text-[10px] uppercase tracking-[0.25em] text-neutral-500">~ 1.2 KB</span>
+            </header>
+            <pre class="!m-0 !rounded-none !border-0 !bg-transparent text-[12px] leading-[1.7] !py-4 !px-5 max-h-[340px] overflow-hidden"><code><span class="text-neutral-500">---
+generated: 2026-04-26
+source: aku.md flow
+---</span>
+
+<span class="text-neutral-50"># aku.md</span>
+
+<span class="text-neutral-400">&gt; Konteks personal buat AI. Paste bagian
+&gt; relevan ke prompt biar output kerasa
+&gt; gue, bukan slop generik.</span>
+
+<span class="text-neutral-50">## Sisi Manusiawi</span>
+<span class="text-neutral-500">*Yang bikin lo bukan robot*</span>
+
+<span class="text-neutral-50">### Guilty Pleasure</span>
+
+<span class="text-neutral-300">**Apa guilty pleasure lo? Yang lo
+nikmatin tapi nggak akan lo posting…**</span>
+
+Nonton drakor sambil baca buku
+filsafat — dua-duanya 4-5 jam tiap
+weekend. Drakor karena emosi-nya
+clean…
+
+<span class="text-neutral-600">…</span>
+</code></pre>
+          </article>
+
+          <!-- agent.md mockup -->
+          <article class="rounded-2xl border border-neutral-800 bg-neutral-900/80 overflow-hidden shadow-beautiful-lg">
+            <header class="flex items-center justify-between gap-2 border-b border-neutral-800 px-4 py-2.5 bg-neutral-900">
+              <div class="flex items-center gap-2 text-xs font-mono text-neutral-400">
+                <span class="inline-block w-2 h-2 rounded-full bg-red-400/60"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-yellow-400/60"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-green-400/60"></span>
+                <span class="ml-2">agent.md</span>
+              </div>
+              <span class="text-[10px] uppercase tracking-[0.25em] text-neutral-500">~ 2.3 KB</span>
+            </header>
+            <pre class="!m-0 !rounded-none !border-0 !bg-transparent text-[12px] leading-[1.7] !py-4 !px-5 max-h-[340px] overflow-hidden"><code><span class="text-neutral-500">---
+generated: 2026-04-26
+type: agent.md
+---</span>
+
+<span class="text-neutral-50"># Tim AI Saya</span>
+
+<span class="text-neutral-50">## TL;DR (synthesis)</span>
+
+<span class="text-neutral-50">### Manager Agent</span>
+<span class="text-neutral-300">Manager Agent gue bertugas ngatur
+prioritas mingguan & QA semua output
+sebelum ke client. Dia jago di
+nge-summarize meeting, prioritisasi
+pake RICE, dan nge-spot output yg
+"AI banget"…</span>
+
+<span class="text-neutral-50">### Workflow</span>
+<span class="text-neutral-300">Begitu ada brief masuk, Manager
+delegate ke Spesialis Carousel yang
+draft 3 versi, lalu Manager pilih
+1 buat di-review user…</span>
+
+<span class="text-neutral-600">…</span>
+</code></pre>
+          </article>
+        </div>
+
+        <p class="mt-8 text-center text-xs text-neutral-500">
+          File-nya beneran ada — di-build di <a href="/aku" class="text-neutral-300 underline underline-offset-4 hover:text-neutral-50">/aku</a> dan <a href="/agent" class="text-neutral-300 underline underline-offset-4 hover:text-neutral-50">/agent</a>, tersimpan di akun lo.
+        </p>
+      </div>
+    </section>
+
+    <!-- Outro: atmospheric image + final CTA -->
+    <section class="relative py-32 sm:py-40 overflow-hidden">
+      <div
+        class="absolute inset-0 bg-cover bg-center opacity-25"
+        style={`background-image: url(${OUTRO_IMAGE})`}
+        aria-hidden
+      ></div>
+      <div
+        class="absolute inset-0"
+        style="background: linear-gradient(to bottom, rgba(10,10,10,0.6) 0%, rgba(10,10,10,0.95) 100%);"
+        aria-hidden
+      ></div>
+
+      <div class="relative mx-auto max-w-2xl px-4 lg:px-8 text-center">
+        <div class="mark-row mb-5 justify-center inline-flex">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Mulai sekarang</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-semibold text-neutral-50 tracking-tight leading-[1.05] mb-5">
+          Step 1 itu 30 menit.<br />
+          <span class="text-neutral-500">Step 4 bisa minggu ini.</span>
+        </h2>
+        <p class="text-base sm:text-lg text-neutral-300 leading-relaxed mb-8 max-w-xl mx-auto">
+          Constellation lo dimulai dari 1 dot. Tinggal pilih: install tools-nya
+          dulu, atau langsung loncat ke aku.md.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/setup"
+            class="press-scale rounded-xl bg-neutral-50 text-neutral-900 px-5 py-3 text-sm font-semibold"
+          >
+            Setup tools dulu
+          </a>
+          <a
+            href="/aku"
+            class="press-scale rounded-xl border border-neutral-700 bg-neutral-900/60 px-5 py-3 text-sm font-semibold text-neutral-100 hover:border-neutral-500 transition-colors"
+          >
+            Loncat ke /aku →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="relative pb-12 text-center">
+      <a
+        href="/"
+        class="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-neutral-500 hover:text-neutral-50 transition-colors"
+      >
+        <svg class="w-3 h-3 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Dashboard
+      </a>
+    </div>
+  </main>
+</LearnShell>
+</BaseLayout>

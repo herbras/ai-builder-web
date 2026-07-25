@@ -1,0 +1,80 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Biar bisa deploy ulang tanpa harus bikin commit kosong.
+  workflow_dispatch:
+
+# Izin serendah mungkin. Workflow ini cuma baca kode, tidak nulis apa pun ke repo.
+permissions:
+  contents: read
+
+# Push beruntun ke main: yang lama dibatalkan, biar tidak ada dua deploy balapan
+# dan versi lama menang karena selesai belakangan. PR tidak ikut dibatalkan
+# lintas-branch karena group-nya termasuk ref.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # PR cuma dibangun, tidak di-deploy. Tujuannya nangkap build yang gagal
+  # sebelum masuk main, karena begitu masuk main dia langsung tayang.
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # --frozen-lockfile: CI gagal kalau bun.lock tidak cocok dengan
+      # package.json, bukan diam-diam menginstal versi lain dari lokal.
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # `bun run build` menjalankan scripts/pack-skills.sh dulu, yang butuh
+      # python3 dan zip. Dua-duanya sudah ada di image ubuntu-latest.
+      - name: Build
+        run: bun run build
+
+      - name: Cek berkas terjemahan
+        run: bun run kabar:periksa
+
+  deploy:
+    name: Deploy ke Cloudflare Workers
+    # Cuma dari main. PR dari fork tidak akan pernah bisa memicu deploy.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: production
+      url: https://sharing.sarbeh.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      # wrangler-action cuma menjalankan `wrangler deploy`. Build-nya sudah
+      # dilakukan di langkah sebelumnya, jadi TIDAK memakai `bun run deploy`
+      # yang akan membangun ulang dari nol.
+      #
+      # account_id dan binding (KV, Workers AI) dibaca dari wrangler.jsonc,
+      # jadi yang perlu disimpan sebagai secret cuma tokennya.
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: deploy

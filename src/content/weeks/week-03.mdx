@@ -1,0 +1,67 @@
+---
+week: 3
+title: "Understanding Software & First Build"
+phase: "think"
+estimatedTime: "1 jam"
+preworkTime: "30 min"
+---
+
+import MaterialTable from '../../components/ui/MaterialTable';
+import SessionTimeline from '../../components/ui/SessionTimeline';
+import Checklist from '../../components/interactive/Checklist';
+import GuidedQuestion from '../../components/interactive/GuidedQuestion';
+import FrontendBackend from '../../components/motion/FrontendBackend';
+
+![Memahami software sambil bikin build pertama.](/lessons/week/week-03.svg)
+
+
+## Objectives
+
+- Pahami struktur software (frontend, backend, database)
+- Build multi-page website pertama
+- Paham version control dan auto-deploy
+
+## Pre-work
+
+<MaterialTable client:load items={[
+  { title: "Frontend vs backend vs database (analogi restoran)", format: "Artikel", duration: "15 min" },
+  { title: "File & folder — code = organized text files", format: "Artikel", duration: "10 min" },
+  { title: "API — gimana frontend ngobrol sama backend", format: "Artikel", duration: "15 min" },
+  { title: "Prompt engineering: Context + Task + Format + Constraints", format: "Artikel", duration: "20 min" },
+]} />
+
+## Konsep: Frontend, Backend & Database
+
+<FrontendBackend client:visible />
+
+Bayangkan restoran:
+- **Frontend** = Ruang makan. Apa yang dilihat dan diinteraksi tamu. Menu, meja, dekorasi.
+- **Backend** = Dapur. Tempat pesanan diproses. Tamu tidak lihat, tapi di sinilah makanan dibuat.
+- **Database** = Gudang bahan baku. Tempat semua data disimpan — stok, resep, histori pesanan.
+
+**API** adalah pelayan yang membawa pesanan dari ruang makan ke dapur, dan membawa makanan balik ke meja.
+
+## Live Session
+
+<SessionTimeline client:load items={[
+  { time: "0-15 min", activity: "Frontend vs backend vs database — analogi mendalam" },
+  { time: "15-35 min", activity: "Multi-page app: Home, Problem, Solution, Contact" },
+  { time: "35-55 min", activity: "Styling via Tailwind CSS + AI — tanpa hafal class" },
+  { time: "55-70 min", activity: "Git & GitHub — version control as safety net" },
+  { time: "70-90 min", activity: "Auto-deploy: push GitHub → Cloudflare Pages live" },
+]} />
+
+## Guided Questions
+
+<GuidedQuestion client:load prompt="Buka 1 website favorit. Tebak: bagian mana yang frontend? Data apa di database? Backend ngapain di belakang layar?" weekId={3} questionId={1} />
+
+<GuidedQuestion client:load prompt="Tulis 1 prompt pakai format CTFC (Context, Task, Format, Constraints). Topik bebas." weekId={3} questionId={2} />
+
+## Post-work
+
+<Checklist client:load weekId={3} items={[
+  "Multi-page website live + auto-deploy dari GitHub",
+  "Product docs — mulai Obsidian note: apa yang app kamu lakuin, siapa user-nya, tech stack apa",
+]} />
+
+**Output:** Kamu paham struktur software. Website live dengan auto-deploy. Product docs pertama sudah ditulis.

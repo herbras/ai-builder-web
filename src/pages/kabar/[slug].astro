@@ -1,0 +1,42 @@
+---
+// SSR (tanpa prerender) supaya gerbang login di middleware berlaku. Arsip ini
+// terjemahan penuh karya berhak cipta, jadi tidak boleh jadi halaman statis
+// yang bisa diambil siapa saja.
+export const prerender = false;
+
+import { getCollection, render } from 'astro:content';
+import KabarLayout from '../../components/layout/KabarLayout.astro';
+import { urutTerbaru, menitBaca, keSlug } from '../../lib/kabar';
+
+const { slug } = Astro.params;
+const semua = urutTerbaru(await getCollection('kabar'));
+const indeks = semua.findIndex((e) => keSlug(e.id) === slug);
+if (indeks === -1) return Astro.redirect('/kabar');
+
+const entri = semua[indeks];
+const { Content, headings } = await render(entri);
+
+// Daftar isi cuma dari h2. Heading di bawah itu terlalu rinci buat satu edisi
+// newsletter, dan daftar isi yang isinya belasan baris malah jadi penghalang.
+const daftarIsi = headings
+  .filter((h) => h.depth === 2)
+  .map((h) => ({ teks: h.text, id: h.slug }));
+
+// Terbaru ada di indeks 0, jadi "sebelumnya" secara waktu justru indeks + 1.
+const berikutnya = indeks > 0 ? semua[indeks - 1] : null;
+const sebelumnya = indeks < semua.length - 1 ? semua[indeks + 1] : null;
+const ringkas = (e: typeof entri) => ({ slug: keSlug(e.id), judul: e.data.judul });
+---
+
+<KabarLayout
+  judul={entri.data.judul}
+  judulAsli={entri.data.judul_asli}
+  tautan={entri.data.tautan}
+  terbit={entri.data.terbit}
+  menitBaca={menitBaca(entri.body ?? '')}
+  daftarIsi={daftarIsi}
+  sebelumnya={sebelumnya ? ringkas(sebelumnya) : null}
+  berikutnya={berikutnya ? ringkas(berikutnya) : null}
+>
+  <Content />
+</KabarLayout>

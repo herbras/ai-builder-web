@@ -1,0 +1,18 @@
+---
+import MagneticNav from './MagneticNav.tsx';
+
+interface Props {
+  currentWeek?: number;
+}
+
+const { currentWeek } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<MagneticNav
+  client:idle
+  transition:persist="site-nav"
+  transition:name="site-nav"
+  currentWeek={currentWeek}
+  currentPath={currentPath}
+/>

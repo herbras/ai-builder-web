@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LearnShell from '../../components/layout/LearnShell.astro';
+import DottedGlowBackground from '../../components/lxp/DottedGlowBackground.tsx';
+import KenalanGrid from '../../components/lxp/KenalanGrid.tsx';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('kenalan');
+const sesiList = all
+  .map((e) => ({
+    sesi: e.data.sesi,
+    title: e.data.title,
+    summary: e.data.summary,
+    durasi: e.data.durasi,
+    heroImage: e.data.heroImage,
+    slug: e.id.replace(/\.mdx?$/, ''),
+  }))
+  .sort((a, b) => a.sesi - b.sesi);
+---
+
+<BaseLayout title="Basic — Kenalan sama AI buat yang baru banget">
+  <LearnShell>
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <div class="relative mx-auto max-w-3xl px-4 py-12 lg:px-8 lg:py-16">
+      <!-- Hero + glow backdrop (Aceternity) -->
+      <div class="relative mb-12 overflow-hidden rounded-3xl border border-neutral-200 bg-white/40 px-6 py-10 dark:border-neutral-800 dark:bg-neutral-900/30 sm:px-9 sm:py-12">
+        <DottedGlowBackground
+          client:visible
+          className="pointer-events-none [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_75%)]"
+          gap={16}
+          radius={1.4}
+          opacity={0.5}
+          color="#ddd3c8"
+          darkColor="#4a4038"
+          glowColor="#1aa572"
+          darkGlowColor="#3cc78f"
+          speedScale={0.6}
+        />
+        <div class="relative animate-fade-in-up">
+          <p class="mb-4 text-sm font-medium text-brand-600 dark:text-brand-400">Jenjang · Basic</p>
+          <h1 class="text-3xl sm:text-5xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.05] mb-4">
+            Kenalan dulu sama AI.<br />
+            <span class="text-neutral-400 dark:text-neutral-500">Gak usah takut, pelan-pelan aja.</span>
+          </h1>
+          <p class="text-base sm:text-lg text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl">
+            5 sesi pendek buat kamu yang baru mulai. Bahasanya santai, contohnya nyata, langsung kamu praktikin. Total cuma sekitar 4 jam.
+          </p>
+          <p class="mt-6 text-sm italic text-neutral-500 dark:text-neutral-400 max-w-lg leading-relaxed">
+            AI bukan pengganti otak kamu — dia cuma bikin jam kerja kamu jadi berlipat buat hal yang kamu suka.
+          </p>
+          <img src="/lvl/basic.svg" alt="" class="mt-8 h-36 w-full rounded-2xl border border-neutral-200 bg-[#faf7f2] object-contain p-2 dark:border-neutral-800 sm:h-44" />
+        </div>
+      </div>
+
+      <!-- 3 Hal yang Wajib Tertanam -->
+      <section class="mb-16 animate-fade-in-up" style="animation-delay: 60ms;">
+        <div class="flex items-baseline justify-between mb-5 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight">3 Hal yang Mesti Kamu Pegang Dulu</h2>
+          <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-mono">Sebelum mulai</span>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          {[
+            { n: '01', img: '/kenalan/wajib-01.webp', title: 'AI = Tim Eksekusi', body: 'Dia pinter ngomong, tapi gak tau kerjaan kamu. Jadi kamu yang briefing duluan.', alt: 'Chess board, ledger book, candlelight' },
+            { n: '02', img: '/kenalan/wajib-02.webp', title: 'Draft Pertama = Pancingan', body: 'Ngulang 3-5 kali itu normal. Bukan AI-nya rusak, bukan kamu yang gak bisa.', alt: 'Kertas-kertas crumpled di meja penulis' },
+            { n: '03', img: '/kenalan/wajib-03.webp', title: 'Konteks > Permintaan', body: 'Nulis konteks 30 detik = hemat 30 menit revisi. Beneran.', alt: 'Amplop terbuka dengan blueprint' },
+          ].map((c) => (
+            <article class="group/wajib relative aspect-square overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-950">
+              <img
+                src={c.img}
+                alt={`Ilustrasi: ${c.alt}`}
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/wajib:scale-[1.03]"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/75 to-neutral-950/20"></div>
+              <div class="absolute top-4 left-5">
+                <span class="font-mono text-xs sm:text-[10px] tracking-[0.3em] uppercase text-neutral-200/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">{c.n}</span>
+              </div>
+              <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-4 lg:p-5">
+                <h3 class="text-2xl sm:text-base lg:text-lg font-bold text-white tracking-tight leading-[1.15] mb-2 sm:mb-1.5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                  {c.title}
+                </h3>
+                <p class="text-base sm:text-xs lg:text-sm font-semibold sm:font-medium text-neutral-100 leading-snug drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                  {c.body}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- Sesi list (spotlight cards) -->
+      <section class="animate-fade-in-up" style="animation-delay: 120ms;">
+        <div class="flex items-baseline justify-between mb-5 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+          <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight">5 Sesi Pendek</h2>
+          <span class="text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-mono">~4 jam total</span>
+        </div>
+        <KenalanGrid client:visible items={sesiList} />
+      </section>
+
+      <!-- Setelah selesai -->
+      <section class="mt-16 animate-fade-in-up" style="animation-delay: 180ms;">
+        <div class="rounded-2xl bg-neutral-100 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 p-6">
+          <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-2">Kalo Udah Kelar 5 Sesi Ini</h3>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-3">
+            Kalo kamu udah nyaman sama dasarnya, ini arah lanjutan yang bisa kamu ambil:
+          </p>
+          <ul class="space-y-1.5 text-sm text-neutral-600 dark:text-neutral-400">
+            <li>→ <a href="/kenalan/skills" class="underline hover:text-neutral-900 dark:hover:text-neutral-100">Skill Pack Lanjutan</a>: cinematic prompting, fashion, taste & anti-slop</li>
+            <li>→ <a href="/sesi" class="underline hover:text-neutral-900 dark:hover:text-neutral-100">Kurikulum AI Builder 11 minggu</a>: untuk yang mau bangun produk beneran</li>
+            <li>→ <a href="/playbook" class="underline hover:text-neutral-900 dark:hover:text-neutral-100">Playbook</a>: kumpulan resep workflow konkret</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="mt-16 pt-10 border-t border-neutral-200 dark:border-neutral-800 text-center">
+        <a href="/" class="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors uppercase tracking-[0.3em]">
+          ← Dashboard
+        </a>
+      </div>
+    </div>
+  </main>
+</LearnShell>
+</BaseLayout>

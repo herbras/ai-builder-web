@@ -1,0 +1,129 @@
+---
+export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import AtmosphericHero from '../components/layout/AtmosphericHero.astro';
+import PromoDirectory from '../components/interactive/PromoDirectory';
+import { promoEntries } from '../data/promos';
+
+const totalPromo = promoEntries.length;
+const totalCategory = new Set(promoEntries.map((e) => e.category)).size;
+const totalFreeTier = promoEntries.filter((e) => e.tags.includes('free-tier')).length;
+
+// Aura asset: blue wave at dusk — cool tonal range, fits "deal/discovery"
+const HERO_IMAGE = 'https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/e534354d-c5f2-4399-a1d9-2f50338e8c47_800w.jpg';
+---
+
+<BaseLayout title="Promo & Free Tier — Bareng Ibrahim" description="Kumpulan promo, kredit gratis, dan free tier dari berbagai AI tool. Build dulu, bayar nanti." preloadImage={HERO_IMAGE}>
+  <Header />
+
+  <main class="relative bg-neutral-50 dark:bg-neutral-950 min-h-screen">
+    <AtmosphericHero src={HERO_IMAGE} />
+
+    <div class="relative mx-auto max-w-3xl px-4 py-16 lg:px-8 lg:py-24">
+      <!-- Hero -->
+      <div class="mb-16 animate-fade-in-up">
+        <div class="mark-row mb-4">
+          <span class="mark-dot"></span>
+          <span class="mark-label">Directory</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.02] mb-5">
+          Build dulu.<br />
+          <span class="text-neutral-400 dark:text-neutral-500">Bayar nanti.</span>
+        </h1>
+        <p class="text-lg text-neutral-600 dark:text-neutral-300 leading-snug max-w-xl">
+          Promo, kredit gratis, dan free tier yang worth dipakai. Stack tier dari beda provider, jalan tanpa keluar uang.
+        </p>
+      </div>
+
+      <!-- Editorial stats (inline, not boxed) -->
+      <div class="grid grid-cols-3 gap-6 sm:gap-10 mb-16 pb-10 border-b border-neutral-200 dark:border-neutral-800 animate-fade-in-up" style="animation-delay: 60ms;">
+        <div>
+          <div class="text-3xl sm:text-5xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight tabular-nums">{totalPromo}</div>
+          <p class="mt-2 text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-medium">Total Entry</p>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-5xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight tabular-nums">{totalCategory}</div>
+          <p class="mt-2 text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-medium">Kategori</p>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-5xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight tabular-nums">{totalFreeTier}</div>
+          <p class="mt-2 text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-medium">Free Tier</p>
+        </div>
+      </div>
+
+      <!-- Tips — light card, minimal -->
+      <details class="group card-interactive rounded-2xl bg-white dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 mb-12 overflow-hidden animate-fade-in-up" style="animation-delay: 100ms;">
+        <summary class="flex items-center gap-4 cursor-pointer list-none p-5">
+          <div class="flex-1">
+            <div class="mark-row mb-1">
+              <span class="mark-dot"></span>
+              <span class="mark-label">Tips</span>
+            </div>
+            <span class="text-base font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight">Cara maksimalkan free tier</span>
+          </div>
+          <svg
+            class="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 transition-transform group-open:rotate-180 shrink-0"
+            style="transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"
+          ><path d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="details-content grid sm:grid-cols-3 gap-px bg-neutral-200 dark:bg-neutral-800 border-t border-neutral-200 dark:border-neutral-800">
+          <div class="bg-white dark:bg-neutral-900/80 p-5">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-mono mb-2">01</p>
+            <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-1.5">Stack free tiers</p>
+            <p class="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              Kombinasikan free tier dari beda provider. Gemini API + Supabase + Cloudflare = pipeline lengkap, gratis.
+            </p>
+          </div>
+          <div class="bg-white dark:bg-neutral-900/80 p-5">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-mono mb-2">02</p>
+            <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-1.5">Pakai email .edu</p>
+            <p class="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              Banyak promo khusus mahasiswa: Azure $100, GitHub Student Pack. Manfaatkan selagi punya akses.
+            </p>
+          </div>
+          <div class="bg-white dark:bg-neutral-900/80 p-5">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 font-mono mb-2">03</p>
+            <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-50 mb-1.5">Apply startup programs</p>
+            <p class="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              AWS Activate, Google for Startups, Microsoft Founders Hub. Ribuan dollar kredit, worth dilamar.
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <!-- Directory -->
+      <div class="animate-fade-in-up" style="animation-delay: 140ms;">
+        <PromoDirectory client:idle entries={promoEntries} />
+      </div>
+
+      <!-- Contribute CTA -->
+      <div class="mt-16 pt-12 border-t border-neutral-200 dark:border-neutral-800 animate-fade-in-up" style="animation-delay: 200ms;">
+        <div class="max-w-xl">
+          <div class="mark-row mb-4">
+            <span class="mark-dot"></span>
+            <span class="mark-label">Tahu promo lain?</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-semibold text-neutral-900 dark:text-neutral-50 tracking-tight leading-snug mb-3">
+            Share, biar semua peserta dapet manfaatnya.
+          </h2>
+          <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+            Kalau kamu nemu promo, free tier, atau kredit gratis yang belum di-list, drop ke grup. List ini hidup dari kontribusi tim.
+          </p>
+        </div>
+      </div>
+
+      <!-- Back -->
+      <div class="mt-16 text-center">
+        <a
+          href="/"
+          class="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-50 transition-colors"
+        >
+          <svg class="w-3 h-3 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          Dashboard
+        </a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
