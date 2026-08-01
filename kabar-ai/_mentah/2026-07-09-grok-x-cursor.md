@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/grok-x-cursor"
 terbit: 2026-07-09
 jumlah_kata: 728
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 
