@@ -32,11 +32,27 @@ const arg = (nama, bawaan) => {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : bawaan;
 };
 
-// deepseek-v4-pro, bukan kimi-k3. Terukur: kimi-k3 lewat OpenCode Go balas
-// HTTP 400 "Upstream request failed" pada tiap permintaan, sementara
-// deepseek-v4-pro dan qwen3.7-max jalan normal. Ganti lewat --model kalau
-// suatu saat kimi pulih atau ada yang lebih bagus.
-const MODEL = arg('model', process.env.KABAR_MODEL ?? 'deepseek-v4-pro');
+/**
+ * Model utama dan cadangannya.
+ *
+ * kimi-k3 dipilih duluan karena model reasoning dan hasil tulisannya lebih
+ * rapi. Tapi lewat OpenCode Go dia TERUKUR tidak sanggup menyelesaikan
+ * pekerjaan sepanjang ini. Yang sudah diuji:
+ *
+ *   prompt sistem 67KB + balasan pendek        -> berhasil
+ *   prompt sistem 57KB + satu edisi penuh      -> gagal
+ *   dengan max_tokens, tanpa max_tokens        -> gagal dua-duanya
+ *   empat percobaan ulang dengan jeda naik     -> gagal semua
+ *
+ * Jadi bukan soal ukuran masukan, dan bukan sekadar labil. Dia putus waktu
+ * harus berpikir panjang lalu mengeluarkan ribuan token sekaligus.
+ *
+ * Karena itu ada cadangan otomatis. Kalau kimi-k3 pulih suatu saat, dia yang
+ * dipakai tanpa perlu mengubah apa pun. Kalau tidak, terjemahannya tetap
+ * jalan alih-alih cron-nya diam-diam berhenti berguna.
+ */
+const MODEL = arg('model', process.env.KABAR_MODEL ?? 'kimi-k3');
+const MODEL_CADANGAN = process.env.KABAR_MODEL_CADANGAN ?? 'deepseek-v4-pro';
 const BATAS = Number(arg('batas', '0')) || Infinity;
 
 // Kalau modelnya sendiri yang bermasalah (kunci mati, model ditarik,
@@ -77,7 +93,51 @@ async function muatAturan() {
 
 // ─── Panggil model ───────────────────────────────────────────────────────────
 
+/**
+ * Sebagian model di OpenCode Go labil, bukan tidak mampu. kimi-k3 diuji
+ * bergantian membalas `provider_rate_limit_exceeded` dan HTTP 400
+ * "Upstream request failed" untuk permintaan yang sama persis, lalu berhasil
+ * di percobaan berikutnya tanpa ada yang diubah. Prompt 50 ribu karakter juga
+ * lolos, jadi ini memang bukan soal batas konteks.
+ *
+ * Karena itu kegagalan sementara ditunggu, bukan dianggap vonis. Jedanya naik
+ * supaya tidak justru memperparah rate limit yang sedang terjadi.
+ */
+const GALAT_SEMENTARA = /rate.?limit|upstream|timeout|overload|502|503|504|temporar/i;
+const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Model yang sedang dipakai. Berpindah ke cadangan kalau utamanya menyerah. */
+let modelAktif = MODEL;
+
 async function terjemahkan(sistem, mentah, meta, perbaikan = null) {
+  const urutan = modelAktif === MODEL_CADANGAN ? [MODEL_CADANGAN] : [modelAktif, MODEL_CADANGAN];
+
+  let galatTerakhir;
+  for (const model of urutan) {
+    for (let coba = 1; coba <= 3; coba += 1) {
+      try {
+        const hasil = await sekaliPanggil(sistem, mentah, meta, perbaikan, model);
+        if (model !== modelAktif) {
+          console.log(`    pindah ke cadangan: ${model}`);
+          // Sekali pindah, seterusnya pakai cadangan. Tanpa ini tiap edisi
+          // mengulang kegagalan yang sama dari awal, dan sepuluh edisi berarti
+          // tiga puluh percobaan sia-sia sebelum sampai ke model yang jalan.
+          modelAktif = model;
+        }
+        return hasil;
+      } catch (e) {
+        galatTerakhir = e;
+        if (!GALAT_SEMENTARA.test(e.message) || coba === 3) break;
+        const tunggu = coba * 20_000;
+        console.log(`    ${model} sementara (${coba}/2), tunggu ${tunggu / 1000}s`);
+        await jeda(tunggu);
+      }
+    }
+  }
+  throw galatTerakhir;
+}
+
+async function sekaliPanggil(sistem, mentah, meta, perbaikan, model) {
   const res = await fetch(`${BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -85,7 +145,7 @@ async function terjemahkan(sistem, mentah, meta, perbaikan = null) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       // Sedikit di atas nol. Nol bikin kalimatnya seragam dan datar, dan
       // keseragaman irama justru pelanggaran utama aturan anti-slop.
       temperature: 0.7,
@@ -209,7 +269,7 @@ for (const nama of mentah) {
   if (gagalBeruntun >= BATAS_GAGAL_BERUNTUN) {
     console.error(
       `\nBerhenti: ${gagalBeruntun} kegagalan beruntun. ` +
-        `Kemungkinan besar modelnya (${MODEL}) atau kuncinya yang bermasalah, bukan naskahnya.`
+        `Kemungkinan besar modelnya (${modelAktif} + cadangan ${MODEL_CADANGAN}) atau kuncinya yang bermasalah, bukan naskahnya.`
     );
     break;
   }
@@ -225,7 +285,7 @@ for (const nama of mentah) {
     continue;
   }
 
-  console.log(`\n[${MODEL}] ${nama}`);
+  console.log(`\n[${modelAktif}] ${nama}`);
 
   try {
     let hasil = await terjemahkan(sistem, teks, { ...fm, isi });
