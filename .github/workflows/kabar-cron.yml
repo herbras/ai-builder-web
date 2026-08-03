@@ -78,6 +78,18 @@ jobs:
       # edisi. Skripnya juga yang memegang dedup (kunci: nama berkas mentah)
       # dan putaran perbaikan kalau hasilnya melanggar aturan tulis.
       - name: Terjemahkan
+        id: terjemah
+        # Kuota bulanan OpenCode Go bisa habis di tengah bulan. Waktu itu
+        # terjadi tanggal 2 Agustus, langkah ini merah, dan yang ikut mati
+        # bukan cuma terjemahannya: langkah "Buka PR" tidak pernah jalan, jadi
+        # bahan mentah yang sudah ditarik hilang bersama runner-nya. Tiga hari
+        # tarikan lenyap begitu saja sebelum ketahuan.
+        #
+        # Bahan mentah lebih berharga daripada terjemahannya. Menerjemahkan
+        # bisa diulang kapan saja selama naskahnya ada; menarik feed yang sudah
+        # lewat tidak selalu bisa. Jadi kegagalan di sini tidak boleh menyeret
+        # langkah setelahnya, persis seperti kasus kunci belum dipasang di atas.
+        continue-on-error: true
         if: >
           steps.cek.outputs.ada == 'true' &&
           steps.kunci.outputs.ada == 'true' &&
@@ -93,6 +105,12 @@ jobs:
         run: bun run kabar:terjemah -- --batas "${{ steps.cek.outputs.jumlah }}"
 
       - name: Periksa hasil
+        id: periksa
+        # Alasannya sama dengan langkah di atas: terjemahan yang jelek itu
+        # temuan, bukan bencana. Kalau ini dibiarkan menggagalkan job, satu
+        # kalimat yang kepanjangan cukup buat menghanguskan seluruh tarikan
+        # hari itu. Hasilnya dilaporkan di badan PR, jadi tetap kelihatan.
+        continue-on-error: true
         if: steps.cek.outputs.ada == 'true'
         run: bun run kabar:periksa
 
@@ -101,7 +119,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           JUMLAH: ${{ steps.cek.outputs.jumlah }}
-          DITERJEMAHKAN: ${{ steps.kunci.outputs.ada }}
+          # Dulu ini dibaca dari steps.kunci, jadi PR-nya mengklaim "terjemahan
+          # dibuat otomatis" padahal langkahnya baru saja gagal. Yang menentukan
+          # itu hasil langkahnya, bukan ada-tidaknya kunci.
+          HASIL_TERJEMAH: ${{ steps.terjemah.outcome }}
+          HASIL_PERIKSA: ${{ steps.periksa.outcome }}
         run: |
           set -e
           BRANCH="kabar/$(date -u +%Y-%m-%d-%H%M)"
@@ -112,10 +134,22 @@ jobs:
           git commit -m "kabar: $JUMLAH edisi baru dari Ben's Bites"
           git push -u origin "$BRANCH"
 
-          if [ "$DITERJEMAHKAN" = "true" ]; then
-            CATATAN="Terjemahan dibuat otomatis lewat OpenCode Go dan lolos \`kabar:periksa\`. **Tetap baca sendiri sebelum merge** — alat itu cuma menangkap dash, kosakata terlarang, dan irama kalimat. Akurasi terjemahan dan enak-tidaknya dibaca tidak bisa diukur mesin."
-          else
-            CATATAN="\`OPENCODE_API_KEY\` belum dipasang, jadi ini baru bahan mentahnya. Terjemahkan lewat \`bun run kabar:terjemah\` atau \`/kabar-terjemah\` di Claude Code."
+          case "$HASIL_TERJEMAH" in
+            success)
+              CATATAN="Terjemahan dibuat otomatis lewat OpenCode Go dan lolos \`kabar:periksa\`. **Tetap baca sendiri sebelum merge** — alat itu cuma menangkap dash, kosakata terlarang, dan irama kalimat. Akurasi terjemahan dan enak-tidaknya dibaca tidak bisa diukur mesin."
+              ;;
+            skipped)
+              CATATAN="Terjemahan otomatis dilewati (\`OPENCODE_API_KEY\` belum dipasang, atau sengaja dimatikan waktu jalan manual), jadi ini baru bahan mentahnya. Terjemahkan lewat \`bun run kabar:terjemah\` atau \`/kabar-terjemah\` di Claude Code."
+              ;;
+            *)
+              CATATAN="**Terjemahan otomatis gagal.** Cek [log run-nya](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}); tersangka pertama biasanya kuota bulanan OpenCode Go. Sebagian edisi mungkin tetap tergarap sebelum berhenti, jadi lihat isi PR-nya. Sisanya diselesaikan lewat \`bun run kabar:terjemah\` atau \`/kabar-terjemah\` waktu kuotanya sudah pulih. PR ini tetap dibuka supaya bahan mentahnya tidak hilang."
+              ;;
+          esac
+
+          if [ "$HASIL_PERIKSA" = "failure" ]; then
+            CATATAN="$CATATAN
+
+          \`kabar:periksa\` menemukan pelanggaran berat di berkas terjemahan. Jangan di-merge sebelum dibereskan."
           fi
 
           # Branch-nya sudah ke-push di atas, dan itu bagian yang paling
