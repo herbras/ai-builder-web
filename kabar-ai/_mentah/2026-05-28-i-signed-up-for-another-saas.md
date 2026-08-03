@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/i-signed-up-for-another-saas"
 terbit: 2026-05-28
 jumlah_kata: 781
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

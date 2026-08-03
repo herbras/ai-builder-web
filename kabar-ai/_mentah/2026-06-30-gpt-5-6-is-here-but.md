@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/gpt-56-is-here-but"
 terbit: 2026-06-30
 jumlah_kata: 931
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks, I’m back from a long weekend in Greece and have to tell you about a company I backed a couple years ago that’s coming out of stealth.
 

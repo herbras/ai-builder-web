@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/build-tools-to-build-more"
 terbit: 2026-06-04
 jumlah_kata: 911
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

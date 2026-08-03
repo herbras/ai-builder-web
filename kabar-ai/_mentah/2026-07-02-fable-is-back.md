@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/fable-is-back"
 terbit: 2026-07-02
 jumlah_kata: 1015
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/hey-siri-meet-ai"
 terbit: 2026-06-09
 jumlah_kata: 960
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

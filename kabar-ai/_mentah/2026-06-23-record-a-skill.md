@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/record-a-skill"
 terbit: 2026-06-23
 jumlah_kata: 660
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

@@ -1,4 +1,5 @@
 ---
+sumber_berkas: "2026-07-21-better-design-than-fable.md"
 judul: "Desainnya lebih bagus dari Fable"
 judul_asli: "Better design than Fable"
 sumber: "Ben's Bites"

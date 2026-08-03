@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/bye-bye-fable"
 terbit: 2026-06-16
 jumlah_kata: 779
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

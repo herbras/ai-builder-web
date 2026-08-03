@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/my-thoughts-on-fable"
 terbit: 2026-07-07
 jumlah_kata: 1013
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 
