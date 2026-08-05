@@ -8,14 +8,18 @@ on:
   workflow_dispatch:
     inputs:
       terjemahkan:
-        description: 'Ikut terjemahkan edisi baru (butuh OPENCODE_API_KEY)'
+        description: 'Ikut terjemahkan (butuh OPENCODE_API_KEY)'
         type: boolean
         default: true
+      tambahan:
+        description: 'Berapa edisi tunggakan yang ikut digarap di luar yang baru ditarik'
+        type: string
+        default: '2'
 
-# contents: write buat push branch, pull-requests: write buat buka PR.
+# contents: write buat push langsung ke main. `pull-requests: write` sudah
+# tidak dipakai sejak alurnya berhenti lewat PR (lihat langkah Publikasikan).
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: kabar-ai
@@ -25,8 +29,15 @@ jobs:
   kabar:
     name: Tarik dan terjemahkan
     runs-on: ubuntu-latest
+    outputs:
+      berubah: ${{ steps.publikasi.outputs.berubah }}
+      sha: ${{ steps.publikasi.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Publikasi memakai rebase kalau main bergerak duluan, dan rebase
+          # butuh riwayat, bukan cuma satu commit teratas.
+          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -36,27 +47,28 @@ jobs:
         run: bash .github/install.sh
 
       - name: Tarik feed
+        id: tarik
+        # Substack lagi ngambek atau jaringan runner apes tidak boleh bikin
+        # tunggakan hari itu ikut batal digarap. `tarik-kabar.mjs` menulis per
+        # edisi dan melewati yang berkasnya sudah ada, jadi gagal separuh jalan
+        # cuma berarti "sisanya ditarik besok", bukan berkas rusak.
+        continue-on-error: true
         run: bun run kabar:tarik
 
-      # Cron jalan tiap hari, tapi Ben's Bites cuma terbit beberapa kali
-      # seminggu. Kalau tidak ada yang baru, semua langkah berikutnya dilewati
-      # supaya tidak ada PR kosong dan tidak ada token yang kebakar percuma.
-      - name: Cek ada edisi baru
+      - name: Hitung edisi baru
         id: cek
         run: |
           BARU=$(git status --porcelain kabar-ai/_mentah | grep -c '^??' || true)
           echo "jumlah=$BARU" >> "$GITHUB_OUTPUT"
           if [ "$BARU" -gt 0 ]; then
-            echo "ada=true" >> "$GITHUB_OUTPUT"
             echo "$BARU edisi baru:"
             git status --porcelain kabar-ai/_mentah | sed 's/^?? /  /'
           else
-            echo "ada=false" >> "$GITHUB_OUTPUT"
-            echo "Tidak ada edisi baru. Selesai."
+            echo "Tidak ada edisi baru di feed."
           fi
 
       # Kunci API disimpan sebagai secret. Langkah terjemahan dilewati kalau
-      # belum dipasang, JADI cron tetap berguna (tetap menarik dan mem-PR
+      # belum dipasang, JADI cron tetap berguna (tetap menarik dan menyimpan
       # bahan mentahnya) alih-alih gagal merah tiap hari sampai key-nya ada.
       - name: Cek kunci API
         id: kunci
@@ -65,7 +77,7 @@ jobs:
             echo "ada=true" >> "$GITHUB_OUTPUT"
           else
             echo "ada=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::OPENCODE_API_KEY belum dipasang. Bahan mentah tetap di-PR, terjemahannya dikerjakan manual lewat /kabar-terjemah."
+            echo "::notice::OPENCODE_API_KEY belum dipasang. Bahan mentah tetap masuk, terjemahannya dikerjakan manual lewat /kabar-terjemah."
           fi
 
       # Kondisi terakhir sengaja ditulis lewat github.event_name, BUKAN
@@ -73,100 +85,167 @@ jobs:
       # dan GitHub menyamakan null dengan false, jadi bentuk pendeknya justru
       # melewati langkah ini persis di jalur yang paling penting.
       #
-      # Terjemahannya lewat skrip sendiri, bukan action. Endpoint OpenCode Go
-      # itu OpenAI-compatible, jadi cukup satu panggilan /chat/completions per
-      # edisi. Skripnya juga yang memegang dedup (kunci: nama berkas mentah)
-      # dan putaran perbaikan kalau hasilnya melanggar aturan tulis.
+      # Perhatikan: TIDAK ada lagi syarat "ada edisi baru". Dulu ada, dan itu
+      # bikin tunggakan mustahil terkejar. Begitu terjemahan satu hari gagal
+      # (kuota habis, misalnya), edisi itu tidak pernah disentuh lagi karena
+      # besoknya dia bukan "edisi baru". Enam belas edisi Mei sampai Juli
+      # menumpuk persis lewat celah ini. Sekarang langkahnya jalan tiap hari.
+      # Kalau tidak ada yang perlu digarap, dedup di skripnya berhenti sebelum
+      # memanggil model, jadi harganya nol.
       - name: Terjemahkan
         id: terjemah
         # Kuota bulanan OpenCode Go bisa habis di tengah bulan. Waktu itu
         # terjadi tanggal 2 Agustus, langkah ini merah, dan yang ikut mati
-        # bukan cuma terjemahannya: langkah "Buka PR" tidak pernah jalan, jadi
-        # bahan mentah yang sudah ditarik hilang bersama runner-nya. Tiga hari
-        # tarikan lenyap begitu saja sebelum ketahuan.
+        # bukan cuma terjemahannya: seluruh job berhenti, jadi bahan mentah
+        # yang sudah ditarik hilang bersama runner-nya.
         #
         # Bahan mentah lebih berharga daripada terjemahannya. Menerjemahkan
-        # bisa diulang kapan saja selama naskahnya ada; menarik feed yang sudah
-        # lewat tidak selalu bisa. Jadi kegagalan di sini tidak boleh menyeret
-        # langkah setelahnya, persis seperti kasus kunci belum dipasang di atas.
+        # bisa diulang kapan saja selama naskahnya ada; menarik feed yang
+        # sudah lewat tidak selalu bisa. Jadi kegagalan di sini tidak boleh
+        # menyeret langkah setelahnya.
         continue-on-error: true
         if: >
-          steps.cek.outputs.ada == 'true' &&
           steps.kunci.outputs.ada == 'true' &&
           (github.event_name != 'workflow_dispatch' || inputs.terjemahkan)
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           KABAR_MODEL: ${{ vars.KABAR_MODEL || 'deepseek-v4-pro' }}
-        # --batas dibatasi ke jumlah yang BARU ditarik. Tanpa ini skripnya
-        # lanjut menggarap seluruh tunggakan yang belum diterjemahkan, dan
-        # cron harian berubah jadi borongan tujuh belas edisi sekali jalan:
-        # lama, mahal, dan PR-nya kelewat besar buat dibaca orang.
-        # Tunggakan dibereskan terpisah lewat `--batas` di laptop.
-        run: bun run kabar:terjemah -- --batas "${{ steps.cek.outputs.jumlah }}"
+          BARU: ${{ steps.cek.outputs.jumlah }}
+          TAMBAHAN: ${{ inputs.tambahan || '2' }}
+        # Batasnya "yang baru ditarik, plus beberapa dari tunggakan". Tanpa
+        # batas sama sekali, satu run bisa berubah jadi borongan tujuh belas
+        # edisi: lama, mahal, dan diff-nya kelewat besar buat dibaca orang.
+        # Tanpa TAMBAHAN, tunggakan tidak pernah berkurang. Angka kecil tiap
+        # hari membereskan keduanya.
+        #
+        # Skripnya membaca --batas sebagai jumlah terjemahan yang BERHASIL,
+        # dan `Number(...) || Infinity` di sana berarti nol justru dibaca
+        # "tanpa batas". TAMBAHAN dipaksa minimal 1 supaya penjumlahan ini
+        # tidak pernah nol.
+        run: |
+          set -euo pipefail
+          BARU=${BARU:-0}
+          TAMBAHAN=${TAMBAHAN:-2}
+          # workflow_dispatch menerima teks bebas, jadi angkanya divalidasi di
+          # sini. Tanpa ini, satu ketikan salah bikin aritmetikanya meledak dan
+          # terjemahan hari itu dilewati diam-diam.
+          case "$TAMBAHAN" in ''|*[!0-9]*) TAMBAHAN=2 ;; esac
+          if [ "$TAMBAHAN" -lt 1 ]; then TAMBAHAN=1; fi
+          BATAS=$((BARU + TAMBAHAN))
+          echo "Menggarap sampai $BATAS edisi ($BARU baru + $TAMBAHAN dari tunggakan)."
+          bun run kabar:terjemah -- --batas "$BATAS"
 
+      # Jaring pengaman lapis kedua. Lapis pertamanya ada di skrip terjemah:
+      # dia menjalankan kabar:periksa atas hasilnya sendiri, punya dua putaran
+      # perbaikan, dan MENOLAK menulis berkas yang masih melanggar. Jadi yang
+      # sampai ke sini mestinya sudah bersih. Langkah ini menangkap kalau ada
+      # yang menulis ke kabar-ai/ lewat jalur lain.
       - name: Periksa hasil
         id: periksa
-        # Alasannya sama dengan langkah di atas: terjemahan yang jelek itu
-        # temuan, bukan bencana. Kalau ini dibiarkan menggagalkan job, satu
-        # kalimat yang kepanjangan cukup buat menghanguskan seluruh tarikan
-        # hari itu. Hasilnya dilaporkan di badan PR, jadi tetap kelihatan.
+        # Terjemahan jelek itu temuan, bukan bencana. Kalau ini dibiarkan
+        # menggagalkan job, satu kalimat kepanjangan cukup buat menghanguskan
+        # seluruh tarikan hari itu. Hasilnya dilaporkan di ringkasan run.
         continue-on-error: true
-        if: steps.cek.outputs.ada == 'true'
         run: bun run kabar:periksa
 
-      - name: Buka PR
-        if: steps.cek.outputs.ada == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          JUMLAH: ${{ steps.cek.outputs.jumlah }}
-          # Dulu ini dibaca dari steps.kunci, jadi PR-nya mengklaim "terjemahan
-          # dibuat otomatis" padahal langkahnya baru saja gagal. Yang menentukan
-          # itu hasil langkahnya, bukan ada-tidaknya kunci.
-          HASIL_TERJEMAH: ${{ steps.terjemah.outcome }}
-          HASIL_PERIKSA: ${{ steps.periksa.outcome }}
+      # Dulu langkah ini membuka PR, dan PR itu menunggu manusia karena
+      # arsipnya terjemahan karya berhak cipta. Niatnya benar, hasilnya PR #3
+      # menganggur sepuluh hari dan situsnya diam di edisi 23 Juli. Buat arsip
+      # pribadi yang sudah di-noindex dan ada di balik autentikasi, menunggu
+      # manusia lebih banyak ruginya daripada untungnya, jadi langsung ke main.
+      #
+      # Yang menggantikan peran gerbang manusia: skrip terjemah tidak akan
+      # menulis berkas yang gagal kabar:periksa, dan job build di deploy.yml
+      # menjalankan kabar:periksa sekali lagi sebelum apa pun tayang.
+      - name: Publikasikan ke main
+        id: publikasi
         run: |
-          set -e
-          BRANCH="kabar/$(date -u +%Y-%m-%d-%H%M)"
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
+
           git add kabar-ai
-          git commit -m "kabar: $JUMLAH edisi baru dari Ben's Bites"
-          git push -u origin "$BRANCH"
-
-          case "$HASIL_TERJEMAH" in
-            success)
-              CATATAN="Terjemahan dibuat otomatis lewat OpenCode Go dan lolos \`kabar:periksa\`. **Tetap baca sendiri sebelum merge** — alat itu cuma menangkap dash, kosakata terlarang, dan irama kalimat. Akurasi terjemahan dan enak-tidaknya dibaca tidak bisa diukur mesin."
-              ;;
-            skipped)
-              CATATAN="Terjemahan otomatis dilewati (\`OPENCODE_API_KEY\` belum dipasang, atau sengaja dimatikan waktu jalan manual), jadi ini baru bahan mentahnya. Terjemahkan lewat \`bun run kabar:terjemah\` atau \`/kabar-terjemah\` di Claude Code."
-              ;;
-            *)
-              CATATAN="**Terjemahan otomatis gagal.** Cek [log run-nya](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}); tersangka pertama biasanya kuota bulanan OpenCode Go. Sebagian edisi mungkin tetap tergarap sebelum berhenti, jadi lihat isi PR-nya. Sisanya diselesaikan lewat \`bun run kabar:terjemah\` atau \`/kabar-terjemah\` waktu kuotanya sudah pulih. PR ini tetap dibuka supaya bahan mentahnya tidak hilang."
-              ;;
-          esac
-
-          if [ "$HASIL_PERIKSA" = "failure" ]; then
-            CATATAN="$CATATAN
-
-          \`kabar:periksa\` menemukan pelanggaran berat di berkas terjemahan. Jangan di-merge sebelum dibereskan."
+          if git diff --cached --quiet; then
+            echo "berubah=false" >> "$GITHUB_OUTPUT"
+            echo "Tidak ada yang berubah. Selesai tanpa commit."
+            exit 0
           fi
 
-          # Branch-nya sudah ke-push di atas, dan itu bagian yang paling
-          # berharga. Kalau pembuatan PR ditolak (setelan repo "Allow GitHub
-          # Actions to create and approve pull requests" mati), jangan bikin
-          # seluruh run merah dan bikin hasil tarikannya kelihatan hilang.
-          # Cukup kasih tahu cara bukanya manual.
-          if gh pr create \
-            --title "Kabar AI: $JUMLAH edisi baru" \
-            --body "$(printf '%s\n\n%s\n\n%s\n' \
-              "Ditarik otomatis dari feed Ben's Bites." \
-              "$CATATAN" \
-              "PR ini sengaja tidak auto-merge. Arsipnya terjemahan karya berhak cipta, jadi harus ada orang yang melihat sebelum masuk.")" \
-            --base main \
-            --head "$BRANCH"
-          then
-            echo "PR dibuat."
-          else
-            echo "::warning::Gagal membuat PR, tapi branch $BRANCH sudah ter-push. Nyalakan Settings > Actions > General > Workflow permissions > 'Allow GitHub Actions to create and approve pull requests', atau buka PR-nya manual dari branch itu."
-          fi
+          MENTAH_BARU=$(git diff --cached --name-only --diff-filter=A -- kabar-ai/_mentah | wc -l | tr -d ' ')
+          TERJEMAHAN_BARU=$(git diff --cached --name-only --diff-filter=A -- kabar-ai | grep -cv '_mentah/' || true)
+          echo "mentah_baru=$MENTAH_BARU" >> "$GITHUB_OUTPUT"
+          echo "terjemahan_baru=$TERJEMAHAN_BARU" >> "$GITHUB_OUTPUT"
+
+          git commit -m "kabar: $MENTAH_BARU edisi baru, $TERJEMAHAN_BARU terjemahan"
+
+          # Cron ini satu-satunya penulis otomatis ke kabar-ai/, tapi manusia
+          # tetap bisa push ke main kapan saja. Tabrakan harus jadi "tunggu
+          # sebentar", bukan "kerjaan hari ini hilang".
+          for percobaan in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "berubah=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push ditolak (percobaan $percobaan/3). Rebase lalu ulangi."
+            git pull --rebase origin main
+          done
+
+          echo "::error::Gagal push ke main setelah 3 percobaan. Feed bakal ditarik ulang besok, jadi tidak ada yang hilang permanen."
+          exit 1
+
+      - name: Ringkasan
+        if: always()
+        env:
+          BARU: ${{ steps.cek.outputs.jumlah }}
+          HASIL_TARIK: ${{ steps.tarik.outcome }}
+          HASIL_TERJEMAH: ${{ steps.terjemah.outcome }}
+          HASIL_PERIKSA: ${{ steps.periksa.outcome }}
+          BERUBAH: ${{ steps.publikasi.outputs.berubah }}
+          TERJEMAHAN_BARU: ${{ steps.publikasi.outputs.terjemahan_baru }}
+        run: |
+          {
+            echo "## Kabar AI"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Tarik feed | ${HASIL_TARIK:-dilewati} |"
+            echo "| Edisi baru di feed | ${BARU:-0} |"
+            echo "| Terjemahan baru | ${TERJEMAHAN_BARU:-0} |"
+            echo "| Langkah terjemah | ${HASIL_TERJEMAH:-dilewati} |"
+            echo "| kabar:periksa | ${HASIL_PERIKSA:-dilewati} |"
+            echo "| Masuk ke main | ${BERUBAH:-false} |"
+            echo ""
+            if [ "${HASIL_TARIK:-}" = "failure" ]; then
+              echo "Tarik feed gagal, jadi edisi baru hari ini kemungkinan belum lengkap."
+              echo "Run berikutnya bakal narik sisanya. Tunggakan tetap digarap seperti biasa."
+              echo ""
+            fi
+            if [ "${HASIL_TERJEMAH:-}" = "failure" ]; then
+              echo "Terjemahannya gagal. Tersangka pertama biasanya kuota bulanan OpenCode Go."
+              echo "Bahan mentahnya tetap masuk, dan run berikutnya bakal ngambil lagi dari"
+              echo "tunggakan, jadi tidak ada yang perlu dikerjakan manual."
+            fi
+            if [ "${HASIL_PERIKSA:-}" = "failure" ]; then
+              echo ""
+              echo "**kabar:periksa nemu pelanggaran berat.** Ini tidak wajar, karena skrip"
+              echo "terjemah menolak menulis berkas yang melanggar. Cek apa yang menulis ke"
+              echo "kabar-ai/ di luar jalur itu."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Push oleh GITHUB_TOKEN tidak memicu `on: push`, jadi deploy dipanggil di
+  # sini. SHA-nya dioper eksplisit: `github.sha` di run terjadwal masih
+  # menunjuk main SEBELUM langkah publikasi menulis, dan checkout bawaan
+  # akan men-deploy pohon yang belum berisi edisi barunya.
+  deploy:
+    name: Deploy
+    needs: kabar
+    # Sengaja TIDAK bergantung pada suksesnya job kabar. Yang menentukan cuma
+    # satu: commit-nya sudah mendarat di main atau belum. Kalau sudah, situs
+    # harus menyusul, walau ada langkah lain di job itu yang merah setelahnya.
+    if: ${{ !cancelled() && needs.kabar.outputs.berubah == 'true' }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.kabar.outputs.sha }}
+    secrets: inherit
