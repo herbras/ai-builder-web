@@ -8,6 +8,22 @@ on:
   # Biar bisa deploy ulang tanpa harus bikin commit kosong.
   workflow_dispatch:
 
+  # Dipanggil kabar-cron.yml. Ini BUKAN kemewahan: push yang dilakukan
+  # GITHUB_TOKEN sengaja tidak memicu workflow lain (aturan anti-loop GitHub),
+  # jadi commit dari cron tidak akan pernah menyalakan `on: push` di atas.
+  # Tanpa jalur ini, cron menulis ke main dan situsnya diam saja.
+  workflow_call:
+    inputs:
+      ref:
+        description: >
+          Commit yang mau di-deploy. Pemanggil WAJIB mengisi ini dengan SHA
+          hasil push-nya sendiri. Waktu dipanggil dari jadwal, github.sha masih
+          menunjuk main sebelum cron menulis, jadi checkout bawaan justru
+          men-deploy pohon yang belum berisi edisi barunya.
+        type: string
+        required: false
+        default: ''
+
 # Izin serendah mungkin. Workflow ini cuma baca kode, tidak nulis apa pun ke repo.
 permissions:
   contents: read
@@ -27,6 +43,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Kosong untuk push/PR/dispatch, jadi perilakunya persis seperti
+          # sebelumnya. Terisi cuma waktu dipanggil workflow lain.
+          ref: ${{ inputs.ref }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -54,6 +74,10 @@ jobs:
       url: https://sharing.sarbeh.com
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Kosong untuk push/PR/dispatch, jadi perilakunya persis seperti
+          # sebelumnya. Terisi cuma waktu dipanggil workflow lain.
+          ref: ${{ inputs.ref }}
 
       - uses: oven-sh/setup-bun@v2
         with:
