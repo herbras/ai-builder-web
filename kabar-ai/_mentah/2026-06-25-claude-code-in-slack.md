@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/claude-code-in-slack"
 terbit: 2026-06-25
 jumlah_kata: 645
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

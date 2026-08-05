@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/is-saas-dead"
 terbit: 2026-05-26
 jumlah_kata: 844
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

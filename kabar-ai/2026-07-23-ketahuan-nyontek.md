@@ -1,4 +1,5 @@
 ---
+sumber_berkas: "2026-07-23-caught-cheating.md"
 judul: "Ketahuan nyontek"
 judul_asli: "Caught cheating"
 sumber: "Ben's Bites"

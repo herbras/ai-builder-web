@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/can-i-get-my-agents-on-the-phone"
 terbit: 2026-05-19
 jumlah_kata: 916
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks
 

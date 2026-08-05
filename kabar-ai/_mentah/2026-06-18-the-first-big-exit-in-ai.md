@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/the-first-big-exit-in-ai"
 terbit: 2026-06-18
 jumlah_kata: 963
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

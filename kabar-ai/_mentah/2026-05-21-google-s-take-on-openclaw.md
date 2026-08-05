@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/googles-take-on-openclaw"
 terbit: 2026-05-21
 jumlah_kata: 899
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 

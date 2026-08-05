@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/new-claude-model-fable"
 terbit: 2026-06-11
 jumlah_kata: 1274
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 
