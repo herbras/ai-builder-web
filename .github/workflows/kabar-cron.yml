@@ -47,6 +47,12 @@ jobs:
         run: bash .github/install.sh
 
       - name: Tarik feed
+        id: tarik
+        # Substack lagi ngambek atau jaringan runner apes tidak boleh bikin
+        # tunggakan hari itu ikut batal digarap. `tarik-kabar.mjs` menulis per
+        # edisi dan melewati yang berkasnya sudah ada, jadi gagal separuh jalan
+        # cuma berarti "sisanya ditarik besok", bukan berkas rusak.
+        continue-on-error: true
         run: bun run kabar:tarik
 
       - name: Hitung edisi baru
@@ -192,6 +198,7 @@ jobs:
         if: always()
         env:
           BARU: ${{ steps.cek.outputs.jumlah }}
+          HASIL_TARIK: ${{ steps.tarik.outcome }}
           HASIL_TERJEMAH: ${{ steps.terjemah.outcome }}
           HASIL_PERIKSA: ${{ steps.periksa.outcome }}
           BERUBAH: ${{ steps.publikasi.outputs.berubah }}
@@ -202,12 +209,18 @@ jobs:
             echo ""
             echo "| | |"
             echo "|---|---|"
+            echo "| Tarik feed | ${HASIL_TARIK:-dilewati} |"
             echo "| Edisi baru di feed | ${BARU:-0} |"
             echo "| Terjemahan baru | ${TERJEMAHAN_BARU:-0} |"
             echo "| Langkah terjemah | ${HASIL_TERJEMAH:-dilewati} |"
             echo "| kabar:periksa | ${HASIL_PERIKSA:-dilewati} |"
             echo "| Masuk ke main | ${BERUBAH:-false} |"
             echo ""
+            if [ "${HASIL_TARIK:-}" = "failure" ]; then
+              echo "Tarik feed gagal, jadi edisi baru hari ini kemungkinan belum lengkap."
+              echo "Run berikutnya bakal narik sisanya. Tunggakan tetap digarap seperti biasa."
+              echo ""
+            fi
             if [ "${HASIL_TERJEMAH:-}" = "failure" ]; then
               echo "Terjemahannya gagal. Tersangka pertama biasanya kuota bulanan OpenCode Go."
               echo "Bahan mentahnya tetap masuk, dan run berikutnya bakal ngambil lagi dari"
