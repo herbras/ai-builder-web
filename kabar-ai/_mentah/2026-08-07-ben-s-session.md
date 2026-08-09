@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/bens-session"
 terbit: 2026-08-07
 jumlah_kata: 1590
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hello again :)
 

@@ -4,7 +4,7 @@ sumber: "Ben's Bites"
 tautan: "https://www.bensbites.com/p/im-using-a-new-agent-app"
 terbit: 2026-08-06
 jumlah_kata: 1197
-status: belum-diterjemahkan
+status: sudah-diterjemahkan
 ---
 Hey folks,
 
