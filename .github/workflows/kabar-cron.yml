@@ -28,7 +28,7 @@ concurrency:
 jobs:
   kabar:
     name: Tarik dan terjemahkan
-    runs-on: ubuntu-latest
+    runs-on: jetorbit-ci
     outputs:
       berubah: ${{ steps.publikasi.outputs.berubah }}
       sha: ${{ steps.publikasi.outputs.sha }}
