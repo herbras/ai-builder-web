@@ -40,7 +40,7 @@ jobs:
   # sebelum masuk main, karena begitu masuk main dia langsung tayang.
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: jetorbit-ci
     steps:
       - uses: actions/checkout@v5
         with:
@@ -67,7 +67,7 @@ jobs:
     name: Deploy ke Cloudflare Workers
     # Cuma dari main. PR dari fork tidak akan pernah bisa memicu deploy.
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: jetorbit-ci
     needs: build
     environment:
       name: production
