@@ -40,7 +40,10 @@ jobs:
   # sebelum masuk main, karena begitu masuk main dia langsung tayang.
   build:
     name: Build
-    runs-on: jetorbit-ci
+    # PR berjalan di runner GitHub-hosted. Repo ini publik, jadi kode dari fork
+    # tidak boleh menyentuh runner self-hosted jetorbit-ci. Push ke main,
+    # workflow_dispatch, dan panggilan kabar-cron tetap di jetorbit-ci.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'jetorbit-ci' }}
     steps:
       - uses: actions/checkout@v5
         with:
