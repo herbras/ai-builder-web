@@ -1,7 +1,7 @@
 # Deploy Log
 
 Production: <https://sharing.sarbeh.com> (Cloudflare Worker `ai-builder-web`).
-Deploy command: `bun run deploy` — see [README](./README.md#-deploy).
+Deploy command: `bun run deploy` — see [README](./README.md#deploy).
 
 ---
 
